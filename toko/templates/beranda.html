@@ -605,15 +605,12 @@
 
         /* ══════════════════════════════════════════════════
            STACKED CARD CAROUSEL — MBG Homepage Featured Units
-           Redesigned: clean, minimal, HD, premium automotive
            ══════════════════════════════════════════════════ */
         .scc-section {
             padding: 3rem 0 4rem;
             background: linear-gradient(160deg, #EFF6FF 0%, #F8FAFC 50%, #EBF5FF 100%);
             overflow: hidden;
         }
-
-        /* Stage: visible viewport (compact at 100% desktop zoom) */
         .scc-stage {
             position: relative;
             height: 455px;
@@ -621,8 +618,6 @@
             max-width: 1120px;
             outline: none;
         }
-
-        /* Base card — all positions */
         .scc-card {
             position: absolute;
             top: 50%;
@@ -644,8 +639,6 @@
                         filter .4s ease;
             will-change: transform, opacity;
         }
-
-        /* ── Position states (set by JS data-pos attribute) ── */
         .scc-card[data-pos="-2"] {
             transform: translate(-50%,-50%) translateX(-440px) rotate(-7.5deg) scale(0.72);
             z-index: 1;
@@ -673,16 +666,14 @@
             opacity: 1;
             border-color: rgba(37,99,235,.22);
             filter: brightness(1);
-            box-shadow:
-                0 24px 48px -14px rgba(8,13,26,.18),
-                0 8px 20px -4px rgba(37,99,235,.10);
+            box-shadow: 0 24px 48px -14px rgba(8,13,26,.18),
+                        0 8px 20px -4px rgba(37,99,235,.10);
             pointer-events: auto;
         }
         .scc-card[data-pos="0"]:hover {
             transform: translate(-50%,-50%) translateY(-4px) rotate(0deg) scale(1.07);
-            box-shadow:
-                0 28px 56px -14px rgba(8,13,26,.22),
-                0 10px 24px -4px rgba(37,99,235,.14);
+            box-shadow: 0 28px 56px -14px rgba(8,13,26,.22),
+                        0 10px 24px -4px rgba(37,99,235,.14);
         }
         .scc-card[data-pos="1"] {
             transform: translate(-50%,-50%) translateX(270px) rotate(4deg) scale(0.86);
@@ -712,8 +703,6 @@
             opacity: 0;
             pointer-events: none;
         }
-
-        /* ── Car image area (contained, never overlaps text/price) ── */
         .scc-img-wrap {
             position: relative;
             width: 100%;
@@ -733,60 +722,6 @@
         .scc-card[data-pos="0"]:hover .scc-img-wrap img {
             transform: scale(1.05);
         }
-        .scc-img-wrap::after {
-            content: '';
-            position: absolute;
-            inset: auto 0 0 0;
-            height: 44px;
-            background: linear-gradient(to top, rgba(8,13,26,.35), transparent);
-            pointer-events: none;
-        }
-        .scc-badge-unggulan {
-            position: absolute;
-            top: 10px;
-            left: 10px;
-            z-index: 3;
-            font-size: .64rem;
-            font-weight: 700;
-            color: #1D4ED8;
-            background: rgba(255,255,255,.94);
-            backdrop-filter: blur(6px);
-            border: 1px solid rgba(191,219,254,.9);
-            border-radius: 999px;
-            padding: 3px 9px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            white-space: nowrap;
-        }
-        .scc-badge-promo {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            z-index: 3;
-            font-size: .64rem;
-            font-weight: 700;
-            color: #FFFFFF;
-            background: #DC2626;
-            border-radius: 6px;
-            padding: 3px 8px;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            white-space: nowrap;
-        }
-        .scc-img-placeholder {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #64748B;
-            font-size: 2rem;
-            background: linear-gradient(160deg, #1E293B 0%, #0F172A 100%);
-        }
-
-        /* ── Card Body: Brand, Model, Specs ── */
         .scc-card-body {
             padding: 12px 15px 14px;
             display: flex;
@@ -846,8 +781,6 @@
             justify-content: space-between;
             gap: 6px;
         }
-
-        /* ── Footer: price + CTA ── */
         .scc-card-footer {
             margin-top: auto;
             padding-top: 9px;
@@ -897,8 +830,6 @@
             color: #fff;
             background: #1D4ED8;
         }
-
-        /* ── Navigation ── */
         .scc-nav {
             display: flex;
             justify-content: center;
@@ -944,8 +875,6 @@
             width: 20px;
             border-radius: 999px;
         }
-
-        /* ── Responsive ── */
         @media (max-width: 1199.98px) {
             .scc-card[data-pos="-2"] { transform: translate(-50%,-50%) translateX(-390px) rotate(-7.5deg) scale(0.70); }
             .scc-card[data-pos="2"]  { transform: translate(-50%,-50%) translateX(390px) rotate(7.5deg) scale(0.70); }
@@ -969,7 +898,7 @@
             .scc-card[data-pos="-1"] { transform: translate(-50%,-50%) translateX(-165px) rotate(-3.5deg) scale(0.82); }
             .scc-card[data-pos="0"]  { transform: translate(-50%,-50%) translateX(0) rotate(0deg) scale(1.02); }
             .scc-card[data-pos="1"]  { transform: translate(-50%,-50%) translateX(165px) rotate(3.5deg) scale(0.82); }
-        } 
+        }
 
         /* Badge Promo: "Subsidi DP" Melayang di Sudut Gambar */
         .badge-promo-floating {
@@ -1703,7 +1632,6 @@
                      role="group"
                      aria-label="Unit {{ forloop.counter }}: {{ mobil.nama }}">
 
-                    <!-- Car image -->
                     <div class="scc-img-wrap">
                         {% if mobil.gambar_utama %}
                             <img src="{{ mobil.gambar_utama.url }}"
@@ -1800,9 +1728,7 @@
         function render() {
             cards.forEach((card, i) => {
                 const pos = ((i - current) % total + total) % total;
-                // Map 0…n-1 to relative offsets centered at 0
                 let rel = pos > total / 2 ? pos - total : pos;
-                // Clamp beyond ±3 to hide
                 const attr = Math.max(-4, Math.min(4, rel));
                 card.setAttribute('data-pos', String(attr));
             });
@@ -1820,7 +1746,6 @@
             d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { current = i; render(); } });
         });
 
-        // Click non-center card (including its CTA) to bring it forward first
         cards.forEach((card) => {
             card.addEventListener('click', (e) => {
                 const pos = parseInt(card.getAttribute('data-pos'), 10);
@@ -1832,7 +1757,6 @@
             });
         });
 
-        // Auto-play (pauses on hover/focus, respects reduced motion)
         const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         let autoTimer = null;
         function startAuto() {
@@ -1850,7 +1774,6 @@
         stage.addEventListener('focusin', stopAuto);
         stage.addEventListener('focusout', startAuto);
 
-        // Touch / swipe
         stage.addEventListener('touchstart', e => { stopAuto(); startX = e.touches[0].clientX; isDragging = true; }, { passive: true });
         stage.addEventListener('touchend', e => {
             if (!isDragging) return;
@@ -1860,7 +1783,6 @@
             startAuto();
         }, { passive: true });
 
-        // Mouse drag
         stage.addEventListener('mousedown', e => { stopAuto(); startX = e.clientX; isDragging = true; });
         window.addEventListener('mouseup', e => {
             if (!isDragging) return;
@@ -1869,7 +1791,6 @@
             isDragging = false;
         });
 
-        // Keyboard
         stage.setAttribute('tabindex', '0');
         stage.addEventListener('keydown', e => {
             if (e.key === 'ArrowLeft') { stopAuto(); prev(); }

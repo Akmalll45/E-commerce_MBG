@@ -1168,7 +1168,7 @@
 
                     <hr class="my-2 border-secondary-subtle">
 
-                    <!-- CTA BUTTONS UTAMA: BELI MOBIL, BOOKING CEK UNIT & WA -->
+                    <!-- CTA utama: pembelian, booking fee, dan jadwal cek unit -->
                     <div class="cta-stack mb-3">
                         {% if produk.tipe_penjual == 'B2C' %}
                             {% if unit_dapat_dipesan %}
@@ -1209,12 +1209,6 @@
                                         </span>
                                     </button>
                                 </form>
-                                {% if unit_dapat_dipesan %}
-                                <a href="{% url 'pengajuan_kredit' produk.id %}" class="btn btn-outline-primary w-100 fw-semibold d-flex align-items-center justify-content-center gap-2" style="height: 40px; border-radius: 8px; font-size: 0.85rem;">
-                                    <i class="fa-solid fa-handshake"></i>
-                                    <span>Ajukan Kredit Kendaraan</span>
-                                </a>
-                                {% endif %}
                             {% endif %}
                             {% if not pesanan_aktif_milik_pengguna %}
                                 <form method="get" action="{% url 'checkout_pembelian' produk.id %}"
@@ -1235,12 +1229,6 @@
                                         </span>
                                     </button>
                                 </form>
-                                {% if unit_dapat_dipesan %}
-                                <a href="{% url 'pengajuan_kredit' produk.id %}" class="btn btn-outline-primary w-100 fw-semibold d-flex align-items-center justify-content-center gap-2" style="height: 40px; border-radius: 8px; font-size: 0.85rem;">
-                                    <i class="fa-solid fa-handshake"></i>
-                                    <span>Ajukan Kredit Kendaraan</span>
-                                </a>
-                                {% endif %}
                             {% endif %}
                             <div id="unitAvailabilityMessage" class="small text-warning-emphasis text-center"
                                  role="status" aria-live="polite">
@@ -1286,7 +1274,7 @@
                             <div class="alert alert-secondary small mb-0">Inquiry untuk kendaraan ini sedang tidak tersedia.</div>
                             {% endif %}
                         {% else %}
-                            <!-- CTA 1: Booking Cek Unit Langsung di Showroom Mannuruki -->
+                            <!-- Jadwalkan cek unit langsung di showroom -->
                             {% if unit_dapat_dipesan %}
                                 <button type="button"
                                         class="btn-cta-booking w-100 border-0"
@@ -1324,14 +1312,6 @@
                                     <i class="fa-solid fa-circle-info me-1"></i>Penjadwalan cek unit ditutup sementara karena unit sedang di-booking/dipesan pelanggan lain.
                                 </div>
                             {% endif %}
-
-                            <!-- CTA 2: Tanya CS WhatsApp -->
-                            <a href="https://wa.me/{{ pengaturan.whatsapp }}?text=Halo%20Admin%20MBG,%20apakah%20mobil%20{{ produk.nama|urlencode }}%20(SKU:%20{{ produk.sku }})%20masih%20tersedia?%20Bisa%20minta%20video%20detail%20unit%20dan%20simulasi%20kreditnya?"
-                               target="_blank"
-                               class="btn-cta-wa">
-                                <i class="fa-brands fa-whatsapp fs-5"></i>
-                                <span>Konsultasi via WhatsApp</span>
-                            </a>
                         {% endif %}
                     </div>
 
