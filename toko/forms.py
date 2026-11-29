@@ -17,7 +17,7 @@ from .models import (
     Produk, TitipJual, InquiryC2C, SerahTerimaUnit, ChecklistInspeksiC2C,
     BookingCekUnit,
     KategoriArtikel, Artikel, HalamanWebsite, HeroSlide, Mitra,
-    PengaturanWebsite, PesananPembelian, PengaturanPembelian,
+    PengaturanWebsite, PesananPembelian, PengaturanPembelian, RekeningPembayaran,
     RINGKASAN_INSPEKSI_DEFAULT_LEGACY,
     normalisasi_whatsapp, validasi_whatsapp,
 )
@@ -1628,6 +1628,20 @@ class MitraForm(forms.ModelForm):
 # ═══════════════════════════════════════════════════════════════════
 # FORM PENGATURAN WEBSITE
 # ═══════════════════════════════════════════════════════════════════
+
+class RekeningPembayaranForm(forms.ModelForm):
+    class Meta:
+        model = RekeningPembayaran
+        fields = ['nama_bank', 'nomor_rekening', 'nama_pemilik', 'logo', 'aktif', 'utama']
+        widgets = {
+            'nama_bank': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Contoh: BCA'}),
+            'nomor_rekening': forms.TextInput(attrs={'class': 'form-control font-monospace', 'placeholder': 'Nomor rekening resmi MBG'}),
+            'nama_pemilik': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Nama pemilik rekening resmi'}),
+            'logo': forms.ClearableFileInput(attrs={'class': 'form-control'}),
+            'aktif': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'utama': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+
 
 class PengaturanWebsiteForm(forms.ModelForm):
     # whatsapp dideklarasikan CharField (tanpa validator model) agar input longgar seperti

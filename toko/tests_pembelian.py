@@ -16,7 +16,7 @@ from django.urls import reverse
 
 from .models import (
     BookingCekUnit, PembayaranPesanan, PengaturanPembelian, PesananPembelian,
-    Produk, RefundPesanan, RiwayatPesanan, TitipJual, Transaksi, TransaksiTitipJual,
+    Produk, RefundPesanan, RekeningPembayaran, RiwayatPesanan, TitipJual, Transaksi, TransaksiTitipJual,
     akhir_masa_booking,
 )
 from .views import produk_tayang
@@ -919,6 +919,44 @@ class KonfirmasiPembayaranFlowTests(PembelianTestCase):
         self.assertEqual(response.status_code, 302)
         return PesananPembelian.objects.get()
 
+    def test_rekening_transfer_aktif_tampil_dan_disimpan_sebagai_snapshot(self):
+        aktif = RekeningPembayaran.objects.create(
+            nama_bank='Bank Contoh',
+            nomor_rekening='1234567890',
+            nama_pemilik='GARASI MBG',
+            aktif=True,
+            utama=True,
+        )
+        RekeningPembayaran.objects.create(
+            nama_bank='Bank Nonaktif',
+            nomor_rekening='0000000000',
+            nama_pemilik='GARASI MBG',
+            aktif=False,
+        )
+        self.mulai_checkout()
+        pesanan = self.konfirmasi_pesanan()
+
+        response = self.client.get(reverse('pesanan_detail', args=[pesanan.nomor_pesanan]))
+        self.assertContains(response, 'Transfer ke Rekening Resmi MBG')
+        self.assertContains(response, aktif.nama_bank)
+        self.assertContains(response, aktif.nomor_rekening)
+        self.assertContains(response, aktif.nama_pemilik)
+        self.assertContains(response, 'Bank Nonaktif', count=0)
+
+        response = self.client.post(
+            reverse('konfirmasi_transfer_pesanan', args=[pesanan.nomor_pesanan]),
+            {
+                'nomor_referensi': 'TRF-SNAPSHOT',
+                'bukti_transfer': bukti_transfer_pdf(),
+            },
+        )
+        self.assertRedirects(response, reverse('pesanan_detail', args=[pesanan.nomor_pesanan]))
+        pembayaran = PembayaranPesanan.objects.get(pesanan=pesanan)
+        self.assertEqual(pembayaran.rekening_nama_bank, aktif.nama_bank)
+        self.assertEqual(pembayaran.rekening_nomor, aktif.nomor_rekening)
+        self.assertEqual(pembayaran.rekening_nama_pemilik, aktif.nama_pemilik)
+        self.bersihkan_bukti_transfer(pembayaran)
+
     def test_pilihan_transfer_dibuat_setelah_konfirmasi_dan_nominal_diambil_dari_server(self):
         self.mulai_checkout()
         pesanan = self.konfirmasi_pesanan()
@@ -927,7 +965,7 @@ class KonfirmasiPembayaranFlowTests(PembelianTestCase):
         self.assertEqual(pesanan.produk.status_stok, 'ready')
 
         response = self.client.get(reverse('pesanan_berhasil', args=[pesanan.nomor_pesanan]))
-        self.assertContains(response, 'rekening tujuan resmi')
+        self.assertContains(response, 'Rekening pembayaran belum tersedia')
         response = self.client.post(
             reverse('konfirmasi_transfer_pesanan', args=[pesanan.nomor_pesanan]),
             {

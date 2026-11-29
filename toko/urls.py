@@ -186,6 +186,10 @@ urlpatterns = [
 
     # Pengaturan Website — Admin
     path('panel/pengaturan/', views.admin_pengaturan, name='admin_pengaturan'),
+    path('panel/rekening-pembayaran/', views.admin_rekening_pembayaran, name='admin_rekening_pembayaran'),
+    path('panel/rekening-pembayaran/tambah/', views.admin_rekening_pembayaran_tambah, name='admin_rekening_pembayaran_tambah'),
+    path('panel/rekening-pembayaran/<int:rekening_id>/edit/', views.admin_rekening_pembayaran_edit, name='admin_rekening_pembayaran_edit'),
+    path('panel/rekening-pembayaran/<int:rekening_id>/status/', views.admin_rekening_pembayaran_status, name='admin_rekening_pembayaran_status'),
 
     # Customer Purchase Flow (Sprint 2)
     path('mobil/<int:id>/beli/', views.checkout_pembelian, name='beli_mobil'),

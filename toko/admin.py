@@ -9,7 +9,7 @@ from .models import (
     ChecklistInspeksiC2C, InspeksiC2C, HasilChecklistInspeksiC2C,
     BookingCekUnit, Transaksi,
     KategoriArtikel, Artikel, HalamanWebsite, HeroSlide,
-    PengaturanPembelian,
+    PengaturanPembelian, RekeningPembayaran,
 )
 
 
@@ -337,6 +337,14 @@ class PengaturanWebsiteAdmin(admin.ModelAdmin):
 
 
 # ── Pengaturan Pembelian (Singleton) ──────────────────────────────
+
+@admin.register(RekeningPembayaran)
+class RekeningPembayaranAdmin(admin.ModelAdmin):
+    list_display = ('nama_bank', 'nomor_rekening', 'nama_pemilik', 'aktif', 'utama', 'updated_at')
+    list_filter = ('aktif', 'utama')
+    search_fields = ('nama_bank', 'nomor_rekening', 'nama_pemilik')
+    list_editable = ('aktif', 'utama')
+
 
 @admin.register(PengaturanPembelian)
 class PengaturanPembelianAdmin(admin.ModelAdmin):

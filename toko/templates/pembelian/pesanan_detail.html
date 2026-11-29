@@ -255,6 +255,12 @@
                                         {% if pembayaran.bukti_transfer %}
                                         <a class="small" href="{% url 'bukti_transfer_pesanan_lihat' pembayaran.id %}">Lihat bukti transfer</a>
                                         {% endif %}
+                                        {% if pembayaran.rekening_nama_bank and pembayaran.rekening_nomor %}
+                                        <div class="small text-muted">Rekening tujuan: {{ pembayaran.rekening_nama_bank }} · {{ pembayaran.rekening_nomor }} · A/N {{ pembayaran.rekening_nama_pemilik }}</div>
+                                        {% endif %}
+                                        {% if pembayaran.status == 'ditolak' and pembayaran.catatan_verifikasi %}
+                                        <div class="small text-danger mt-1">Alasan penolakan: {{ pembayaran.catatan_verifikasi }}</div>
+                                        {% endif %}
                                     </div>
                                     <div class="text-end">
                                         <div class="fw-bold">Rp {{ pembayaran.nominal|intcomma }}</div>
@@ -309,8 +315,12 @@
                             {% else %}
                                 Transfer bank manual menunggu pemeriksaan admin.
                             {% endif %}
-                            Hubungi CS MBG untuk mendapatkan rekening tujuan resmi. jangan transfer ke rekening yang belum dikonfirmasi.
                         </div>
+                        {% if pesanan.saluran_pembayaran == 'transfer' %}
+                            {% with nominal_transfer=nominal_pembayaran_transfer %}
+                                {% include "pembelian/_rekening_transfer.html" %}
+                            {% endwith %}
+                        {% endif %}
                         {% if form_konfirmasi_transfer %}
                         <form method="post" enctype="multipart/form-data" action="{% url 'konfirmasi_transfer_pesanan' pesanan.nomor_pesanan %}" class="mb-3">
                             {% csrf_token %}

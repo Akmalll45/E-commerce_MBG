@@ -1,0 +1,57 @@
+{% extends 'dashboard/admin/base_admin.html' %}
+
+{% block title %}{{ page_title }} — MBG Panel{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-dark mb-0"><i class="fa-solid fa-building-columns text-success me-2"></i> {{ page_title }}</h3>
+    <a href="{% url 'admin_rekening_pembayaran' %}" class="btn btn-outline-secondary rounded-pill px-3">Kembali</a>
+</div>
+
+<div class="content-card" style="max-width:760px;">
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger small">{{ form.non_field_errors }}</div>{% endif %}
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="{{ form.nama_bank.id_for_label }}">Nama Bank</label>
+                {{ form.nama_bank }}
+                {% if form.nama_bank.errors %}<div class="text-danger small mt-1">{{ form.nama_bank.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label fw-semibold" for="{{ form.nomor_rekening.id_for_label }}">Nomor Rekening</label>
+                {{ form.nomor_rekening }}
+                {% if form.nomor_rekening.errors %}<div class="text-danger small mt-1">{{ form.nomor_rekening.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold" for="{{ form.nama_pemilik.id_for_label }}">Nama Pemilik Rekening</label>
+                {{ form.nama_pemilik }}
+                {% if form.nama_pemilik.errors %}<div class="text-danger small mt-1">{{ form.nama_pemilik.errors.0 }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+                <label class="form-label fw-semibold" for="{{ form.logo.id_for_label }}">Logo Bank (opsional)</label>
+                {{ form.logo }}
+                {% if rekening.logo %}<div class="mt-2"><img src="{{ rekening.logo.url }}" alt="" style="height:40px;max-width:120px;object-fit:contain;"></div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <div class="form-check">
+                    {{ form.aktif }}
+                    <label class="form-check-label" for="{{ form.aktif.id_for_label }}">Rekening aktif</label>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-check">
+                    {{ form.utama }}
+                    <label class="form-check-label" for="{{ form.utama.id_for_label }}">Jadikan rekening utama</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary rounded-pill px-4">Simpan</button>
+            <a href="{% url 'admin_rekening_pembayaran' %}" class="btn btn-outline-secondary rounded-pill px-4">Batal</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

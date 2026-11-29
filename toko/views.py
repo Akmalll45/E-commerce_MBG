@@ -39,7 +39,7 @@ from .models import (
     TransaksiTitipJual, RiwayatTransaksiTitipJual,
     BookingCekUnit, Transaksi,
     KategoriArtikel, Artikel, HalamanWebsite, HeroSlide, Mitra, PengaturanWebsite,
-    PesananPembelian, PembayaranPesanan, PengaturanPembelian, RiwayatPesanan,
+    PesananPembelian, PembayaranPesanan, PengaturanPembelian, RekeningPembayaran, RiwayatPesanan,
     RefundPesanan, PERSENTASE_DP_KREDIT, PERSENTASE_ANGSURAN_KREDIT_TAHUNAN,
     ROLE_MITRA_PEMBIAYAAN, normalisasi_whatsapp,
 )
@@ -52,6 +52,7 @@ from .forms import (
     SelesaikanPenjualanC2CForm, validasi_foto_mobil,
     validasi_dokumen_titip_jual,
     KategoriArtikelForm, ArtikelForm, HalamanWebsiteForm, HeroSlideForm, MitraForm, PengaturanWebsiteForm,
+    RekeningPembayaranForm,
     CheckoutPembelianForm, PembayaranManualPesananForm,
     PengajuanKreditForm, KonfirmasiPengajuanKreditForm,
     KanalPembayaranPembelianForm, KonfirmasiTransferPesananForm,
@@ -2949,6 +2950,12 @@ def admin_catat_pembayaran_pesanan(request, pesanan_id):
             tanggal_bayar=timezone.now(),
             status='menunggu_verifikasi',
         )
+        if form.cleaned_data['saluran'] == 'transfer':
+            rekening = _rekening_pembayaran_aktif().first()
+            if rekening:
+                pembayaran.rekening_nama_bank = rekening.nama_bank
+                pembayaran.rekening_nomor = rekening.nomor_rekening
+                pembayaran.rekening_nama_pemilik = rekening.nama_pemilik
         try:
             pembayaran.full_clean()
             pembayaran.save()
@@ -3771,6 +3778,53 @@ def admin_mitra_hapus(request, id):
 # ═══════════════════════════════════════════════════════════════════
 
 @staf_required
+def admin_rekening_pembayaran(request):
+    return render(request, 'dashboard/admin/rekening_pembayaran_list.html', {
+        'rekening_list': RekeningPembayaran.objects.all(),
+        'page_title': 'Rekening Pembayaran',
+    })
+
+
+@staf_required
+def admin_rekening_pembayaran_tambah(request):
+    form = RekeningPembayaranForm(request.POST or None, request.FILES or None)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Rekening pembayaran berhasil ditambahkan.')
+        return redirect('admin_rekening_pembayaran')
+    return render(request, 'dashboard/admin/rekening_pembayaran_form.html', {
+        'form': form,
+        'page_title': 'Tambah Rekening Pembayaran',
+    })
+
+
+@staf_required
+def admin_rekening_pembayaran_edit(request, rekening_id):
+    rekening = get_object_or_404(RekeningPembayaran, pk=rekening_id)
+    form = RekeningPembayaranForm(request.POST or None, request.FILES or None, instance=rekening)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'Rekening pembayaran berhasil diperbarui.')
+        return redirect('admin_rekening_pembayaran')
+    return render(request, 'dashboard/admin/rekening_pembayaran_form.html', {
+        'form': form,
+        'rekening': rekening,
+        'page_title': 'Edit Rekening Pembayaran',
+    })
+
+
+@staf_required
+@require_POST
+def admin_rekening_pembayaran_status(request, rekening_id):
+    rekening = get_object_or_404(RekeningPembayaran, pk=rekening_id)
+    rekening.aktif = not rekening.aktif
+    rekening.save(update_fields=['aktif', 'updated_at'])
+    status = 'diaktifkan' if rekening.aktif else 'dinonaktifkan'
+    messages.success(request, f'Rekening {rekening.nama_bank} berhasil {status}.')
+    return redirect('admin_rekening_pembayaran')
+
+
+@staf_required
 def admin_pengaturan(request):
     """Satu halaman untuk mengubah informasi global situs (hanya ada satu baris data)."""
     pengaturan = PengaturanWebsite.objects.filter(pk=1).first() or PengaturanWebsite()
@@ -3858,6 +3912,10 @@ def _jenis_pembayaran_transfer_tersedia(pesanan):
     if pesanan.status == 'menunggu_booking_fee':
         return pesanan.jenis_pembayaran_midtrans
     return None
+
+
+def _rekening_pembayaran_aktif():
+    return RekeningPembayaran.objects.filter(aktif=True).order_by('-utama', 'nama_bank', 'pk')
 
 
 def _pembayaran_menghalangi_konfirmasi(pesanan, jenis, kunci=False):
@@ -4011,6 +4069,7 @@ def checkout_pembelian(request, id):
     return render(request, 'pembelian/checkout.html', {
         'produk': produk,
         'form': form,
+        'rekening_pembayaran': _rekening_pembayaran_aktif(),
         'pengaturan_pembelian': pengaturan_pembelian,
         'persentase_booking_fee': pengaturan_pembelian.persentase_booking_fee,
         'nominal_booking_fee': nominal_booking_fee,
@@ -4130,6 +4189,7 @@ def konfirmasi_pembelian(request, id):
     return render(request, 'pembelian/konfirmasi.html', {
         'produk': produk,
         'checkout_data': checkout_data,
+        'rekening_pembayaran': _rekening_pembayaran_aktif(),
         'pengaturan_pembelian': pengaturan_pembelian,
         'persentase_booking_fee': pengaturan_pembelian.persentase_booking_fee,
         'nominal_booking_fee': nominal_booking_fee,
@@ -4316,6 +4376,7 @@ def pesanan_berhasil(request, nomor_pesanan):
     return render(request, 'pembelian/pesanan_berhasil.html', {
         'pesanan': pesanan,
         'produk': pesanan.produk,
+        'rekening_pembayaran': _rekening_pembayaran_aktif(),
         'pembayaran_booking_fee': pembayaran_awal,
         'tahap_pembayaran_selesai': tahap_pembayaran_selesai,
         'form_konfirmasi_transfer': (
@@ -4385,6 +4446,7 @@ def pesanan_detail(request, nomor_pesanan):
     return render(request, 'pembelian/pesanan_detail.html', {
         'pesanan': pesanan,
         'produk': pesanan.produk,
+        'rekening_pembayaran': _rekening_pembayaran_aktif(),
         'pembayaran_booking_fee': pembayaran_awal,
         'form_konfirmasi_transfer': (
             KonfirmasiTransferPesananForm() if dapat_konfirmasi_transfer else None
@@ -4453,6 +4515,11 @@ def konfirmasi_transfer_pesanan(request, nomor_pesanan):
                 tanggal_bayar=timezone.now(),
                 status='menunggu_verifikasi',
             )
+            rekening = _rekening_pembayaran_aktif().first()
+            if rekening:
+                pembayaran.rekening_nama_bank = rekening.nama_bank
+                pembayaran.rekening_nomor = rekening.nomor_rekening
+                pembayaran.rekening_nama_pemilik = rekening.nama_pemilik
             pembayaran.full_clean()
             pembayaran.save()
     except (ValueError, ValidationError) as exc:

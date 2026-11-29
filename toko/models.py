@@ -1579,6 +1579,35 @@ class PengaturanWebsite(models.Model):
         return "Pengaturan Website"
 
 
+class RekeningPembayaran(models.Model):
+    nama_bank = models.CharField(max_length=100, verbose_name="Nama Bank")
+    nomor_rekening = models.CharField(max_length=50, verbose_name="Nomor Rekening")
+    nama_pemilik = models.CharField(max_length=150, verbose_name="Nama Pemilik Rekening")
+    aktif = models.BooleanField(default=True, verbose_name="Aktif")
+    utama = models.BooleanField(default=False, verbose_name="Rekening Utama")
+    logo = models.ImageField(
+        upload_to='rekening/',
+        blank=True,
+        null=True,
+        verbose_name="Logo Bank",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-utama', 'nama_bank', 'pk']
+        verbose_name = "Rekening Pembayaran"
+        verbose_name_plural = "Rekening Pembayaran"
+
+    def save(self, *args, **kwargs):
+        if self.utama:
+            RekeningPembayaran.objects.filter(utama=True).exclude(pk=self.pk).update(utama=False)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.nama_bank} — {self.nomor_rekening}"
+
+
 # ═══════════════════════════════════════════════════════════════════
 # 13. PEMBELIAN MOBIL — PENGATURAN, PESANAN, PEMBAYARAN, REFUND, RIWAYAT
 # ═══════════════════════════════════════════════════════════════════
@@ -2283,6 +2312,9 @@ class PembayaranPesanan(models.Model):
         blank=True,
         verbose_name="Bukti Transfer",
     )
+    rekening_nama_bank = models.CharField(max_length=100, blank=True, verbose_name="Nama Bank Tujuan")
+    rekening_nomor = models.CharField(max_length=50, blank=True, verbose_name="Nomor Rekening Tujuan")
+    rekening_nama_pemilik = models.CharField(max_length=150, blank=True, verbose_name="Nama Pemilik Rekening Tujuan")
     tanggal_bayar = models.DateTimeField(null=True, blank=True, verbose_name="Waktu Pembayaran")
     status = models.CharField(
         max_length=20, choices=STATUS_CHOICES, default='menunggu_verifikasi',

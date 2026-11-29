@@ -1,0 +1,87 @@
+{% load humanize %}
+<div class="border rounded-4 p-3 p-md-4 mb-3" style="background:#fff;">
+    <h3 class="h6 fw-bold text-dark mb-3">
+        <i class="fa-solid fa-building-columns text-primary me-2"></i>
+        Transfer ke Rekening Resmi MBG
+    </h3>
+    {% if rekening_pembayaran %}
+        {% for rekening in rekening_pembayaran %}
+        <div class="border rounded-3 p-3 mb-3">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+                <div class="fw-bold text-dark">
+                    {% if rekening.logo %}<img src="{{ rekening.logo.url }}" alt="{{ rekening.nama_bank }}" style="height:28px;max-width:90px;object-fit:contain;" class="me-2">{% endif %}
+                    {{ rekening.nama_bank }}
+                </div>
+                {% if rekening.utama %}<span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle rounded-pill">Utama</span>{% endif %}
+            </div>
+            <div class="small text-muted mb-1">Nomor Rekening</div>
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <strong class="font-monospace fs-6 text-dark flex-grow-1" id="mbg-rekening-{{ forloop.counter }}">{{ rekening.nomor_rekening }}</strong>
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary rounded-pill px-3 mbg-copy-rekening"
+                        data-rekening="{{ rekening.nomor_rekening }}"
+                        data-target="mbg-rekening-{{ forloop.counter }}">
+                    <i class="fa-solid fa-copy me-1"></i> Salin
+                </button>
+            </div>
+            <div class="small text-muted mb-1">Atas Nama</div>
+            <div class="fw-semibold text-dark mb-3">{{ rekening.nama_pemilik }}</div>
+            {% if nominal_transfer is not None %}
+            <div class="small text-muted mb-1">Nominal Transfer</div>
+            <div class="fw-bold text-success fs-5">Rp {{ nominal_transfer|intcomma }}</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <div id="mbg-copy-notice" class="alert alert-success small py-2 mb-0 d-none" role="status" aria-live="polite">
+            Nomor rekening berhasil disalin.
+        </div>
+    {% else %}
+        <div class="alert alert-warning small mb-0">
+            Rekening pembayaran belum tersedia. Silakan hubungi CS MBG untuk mendapatkan rekening tujuan resmi.
+        </div>
+    {% endif %}
+</div>
+<script>
+(function () {
+    function tampilkanNotifikasi() {
+        var notice = document.getElementById('mbg-copy-notice');
+        if (!notice) return;
+        notice.classList.remove('d-none');
+        window.clearTimeout(window.__mbgCopyNoticeTimer);
+        window.__mbgCopyNoticeTimer = window.setTimeout(function () {
+            notice.classList.add('d-none');
+        }, 2200);
+    }
+    document.querySelectorAll('.mbg-copy-rekening').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var rekening = button.getAttribute('data-rekening') || '';
+            var selesai = function () {
+                button.innerHTML = '<i class="fa-solid fa-check me-1"></i> Tersalin';
+                tampilkanNotifikasi();
+                window.setTimeout(function () {
+                    button.innerHTML = '<i class="fa-solid fa-copy me-1"></i> Salin';
+                }, 1800);
+            };
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(rekening).then(selesai).catch(function () {
+                    var textArea = document.createElement('textarea');
+                    textArea.value = rekening;
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                    selesai();
+                });
+            } else {
+                var textArea = document.createElement('textarea');
+                textArea.value = rekening;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                selesai();
+            }
+        });
+    });
+})();
+</script>

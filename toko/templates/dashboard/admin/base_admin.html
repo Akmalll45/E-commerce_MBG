@@ -172,6 +172,9 @@
                     </a>
 
                     <div class="side-section-title">Akun &amp; Pengaturan</div>
+                    <a class="admin-side-item {% if 'rekening_pembayaran' in request.resolver_match.url_name %}active{% endif %}" href="{% url 'admin_rekening_pembayaran' %}">
+                        <span><i class="fa-solid fa-building-columns text-success"></i> Rekening Pembayaran</span>
+                    </a>
                     <a class="admin-side-item {% if request.resolver_match.url_name == 'admin_pengaturan' %}active{% endif %}" href="{% url 'admin_pengaturan' %}">
                         <span><i class="fa-solid fa-sliders text-primary"></i> Pengaturan Website</span>
                     </a>

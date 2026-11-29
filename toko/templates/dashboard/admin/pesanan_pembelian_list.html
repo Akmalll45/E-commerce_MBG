@@ -76,6 +76,10 @@
                                 · {{ pembayaran.get_saluran_display }}
                                 <span class="badge {% if pembayaran.status == 'terverifikasi' %}bg-success{% elif pembayaran.status == 'menunggu_verifikasi' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ pembayaran.get_status_display }}</span>
                                 {% if pembayaran.nomor_referensi %}<div class="text-muted">Ref: {{ pembayaran.nomor_referensi }}</div>{% endif %}
+                                {% if pembayaran.rekening_nama_bank and pembayaran.rekening_nomor %}
+                                <div class="text-muted">Rekening tujuan: {{ pembayaran.rekening_nama_bank }} · {{ pembayaran.rekening_nomor }} · A/N {{ pembayaran.rekening_nama_pemilik }}</div>
+                                {% endif %}
+                                {% if pembayaran.catatan_verifikasi %}<div class="text-muted">Catatan: {{ pembayaran.catatan_verifikasi }}</div>{% endif %}
                                 {% if pembayaran.bukti_transfer %}<a class="d-block" href="{% url 'bukti_transfer_pesanan_lihat' pembayaran.id %}" target="_blank" rel="noopener">Lihat bukti transfer</a>{% endif %}
                             </div>
                             {% empty %}

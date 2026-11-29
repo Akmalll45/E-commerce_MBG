@@ -237,8 +237,12 @@
                     <div class="alert alert-warning small mb-3" role="status">
                         <i class="fa-solid fa-building-columns me-1"></i>
                         <strong>Metode pembayaran: transfer bank.</strong> Admin akan memeriksa nomor referensi dan bukti transfer sebelum pembayaran disahkan.
-                        Hubungi CS MBG untuk mendapatkan rekening tujuan resmi. jangan transfer ke rekening yang belum dikonfirmasi.
                     </div>
+                    {% if pesanan.saluran_pembayaran == 'transfer' %}
+                        {% with nominal_transfer=nominal_pembayaran_transfer %}
+                            {% include "pembelian/_rekening_transfer.html" %}
+                        {% endwith %}
+                    {% endif %}
                     {% endif %}
                     {% if pesanan.metode_pembayaran == 'kredit' %}
                     <div class="alert alert-warning small mb-3">
