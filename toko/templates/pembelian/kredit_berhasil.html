@@ -1,0 +1,98 @@
+{% extends 'base_publik.html' %}
+{% load humanize %}
+
+{% block title %}Pengajuan Kredit Terkirim {{ pesanan.nomor_pesanan }} | MBG Makassar{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kredit-card {
+        background: var(--mbg-card);
+        border: 1px solid var(--mbg-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: 1.75rem;
+    }
+    .kredit-success-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        background: rgba(37, 99, 235, 0.1);
+        color: var(--mbg-blue);
+        display: grid;
+        place-items: center;
+        font-size: 1.5rem;
+        margin: 0 auto 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-4 bg-light border-bottom">
+    <div class="container" style="max-width: 860px;">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+                <li class="breadcrumb-item"><a href="{% url 'beranda' %}" class="text-decoration-none">Beranda</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'dashboard_user' %}" class="text-decoration-none">Dashboard Akun</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Pengajuan Kredit Terkirim</li>
+            </ol>
+        </nav>
+        <h1 class="h4 fw-bold text-dark mb-0 font-heading">Pengajuan Kredit Berhasil Dikirim</h1>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container" style="max-width: 860px;">
+        <div class="kredit-card text-center mb-4">
+            <div class="kredit-success-icon">
+                <i class="fa-solid fa-file-circle-check"></i>
+            </div>
+            <span class="badge bg-warning text-dark px-3 py-1 rounded-pill fw-bold mb-2">
+                <i class="fa-solid fa-hourglass-half me-1"></i> Menunggu Review Mitra Pembiayaan
+            </span>
+            <h2 class="h5 fw-bold text-dark font-heading mb-2">Pengajuan Kredit Anda Sedang Diperiksa</h2>
+            <p class="small text-secondary mx-auto mb-3" style="max-width: 540px;">
+                Nomor pengajuan Anda adalah <strong class="font-monospace text-dark">{{ pesanan.nomor_pesanan }}</strong>.
+                Tim <strong>Mitra Pembiayaan (Simulasi)</strong> akan meninjau data Anda. Belum ada pembayaran DP pada tahap ini — instruksi DP 20% baru tersedia setelah pengajuan disetujui.
+            </p>
+
+            <div class="p-3 rounded-3 bg-light border text-start small mb-4">
+                <div class="row g-2">
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block">Kendaraan Diajukan</span>
+                        <strong class="text-dark">{{ pesanan.nama_kendaraan }}</strong>
+                    </div>
+                    <div class="col-sm-6">
+                        <span class="text-muted d-block">Pemohon</span>
+                        <strong class="text-dark">{{ pesanan.nama_pelanggan }} ({{ pesanan.no_whatsapp }})</strong>
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="text-muted d-block">Harga OTR</span>
+                        <strong class="text-dark">Rp {{ pesanan.harga_kendaraan|intcomma }}</strong>
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="text-muted d-block">Simulasi DP ({{ rincian_kredit.persentase_dp }}%)</span>
+                        <strong class="text-primary">Rp {{ rincian_kredit.nominal_dp|intcomma }}</strong>
+                    </div>
+                    <div class="col-sm-4">
+                        <span class="text-muted d-block">Estimasi Cicilan</span>
+                        <strong class="text-dark">{{ rincian_kredit.tenor_tahun }} thn · Rp {{ rincian_kredit.nominal_angsuran_tahunan|intcomma }}/thn</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-center gap-2">
+                <a href="{% url 'pesanan_detail' pesanan.nomor_pesanan %}" class="btn btn-primary fw-semibold px-4" style="height: 40px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-magnifying-glass"></i> Pantau Status Pengajuan
+                </a>
+                <a href="{% url 'dashboard_user' %}" class="btn btn-outline-primary fw-semibold px-4" style="height: 40px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-table-columns"></i> Dashboard Akun Saya
+                </a>
+                <a href="{% url 'katalog' %}" class="btn btn-outline-secondary fw-semibold px-3" style="height: 40px; border-radius: 8px; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fa-solid fa-car"></i> Kembali ke Katalog
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

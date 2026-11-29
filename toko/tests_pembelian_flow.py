@@ -457,13 +457,12 @@ class CustomerPurchaseFlowTests(TestCase):
         checkout = self.client_auth.get(url_checkout)
         self.assertEqual(checkout.status_code, 200)
         self.assertContains(checkout, 'name="metode_pembayaran"')
-        self.assertContains(checkout, 'directCreditSummary')
-        self.assertEqual(
-            checkout.context['rincian_kredit']['nominal_dp'],
-            Decimal('80000000'),
-        )
 
-        self.client_auth.post(url_checkout, {
+        # Memilih Kredit pada checkout beli_langsung harus langsung dialihkan ke alur khusus Kredit
+        redirect_get = self.client_auth.get(f"{url_checkout}&metode_pembayaran=kredit")
+        self.assertRedirects(redirect_get, reverse('pengajuan_kredit', args=[self.produk_ready.id]))
+
+        redirect_post = self.client_auth.post(url_checkout, {
             'nama_pelanggan': 'Budi Santoso',
             'no_whatsapp': '081234567890',
             'email': 'budi@example.test',
@@ -471,32 +470,78 @@ class CustomerPurchaseFlowTests(TestCase):
             'saluran_pembayaran': 'midtrans',
             'opsi_penyerahan': 'showroom',
         })
-        confirmation = self.client_auth.get(
-            reverse('konfirmasi_pembelian', args=[self.produk_ready.id])
-        )
-        self.assertContains(confirmation, 'Tidak ada pembayaran sekarang')
-        self.assertContains(confirmation, 'DP setelah disetujui admin (20%)')
-        self.assertNotContains(confirmation, 'Total pembayaran (100% OTR)')
+        self.assertRedirects(redirect_post, reverse('pengajuan_kredit', args=[self.produk_ready.id]))
+        self.assertNotIn(f'checkout_{self.produk_ready.id}', self.client_auth.session)
 
-        created = self.client_auth.post(
-            reverse('konfirmasi_pembelian', args=[self.produk_ready.id])
+        # Halaman khusus pengajuan kredit (Tahap 1 & 2)
+        url_kredit = reverse('pengajuan_kredit', args=[self.produk_ready.id])
+        halaman_kredit = self.client_auth.get(url_kredit)
+        self.assertEqual(halaman_kredit.status_code, 200)
+        self.assertEqual(
+            halaman_kredit.context['rincian_kredit']['nominal_dp'],
+            Decimal('80000000'),
         )
+
+        # Validasi backend menolak formulir kredit yang tidak lengkap
+        invalid_kredit = self.client_auth.post(url_kredit, {
+            'nama_pelanggan': 'Budi Santoso',
+            'no_whatsapp': '081234567890',
+            'opsi_penyerahan': 'showroom',
+        })
+        self.assertEqual(invalid_kredit.status_code, 200)
+        self.assertFormError(invalid_kredit.context['form'], 'alamat_domisili', 'Alamat domisili wajib diisi.')
+
+        # Kirim data pengajuan kredit yang valid -> Tahap 3 konfirmasi kredit
+        resp_kredit = self.client_auth.post(url_kredit, {
+            'nama_pelanggan': 'Budi Santoso',
+            'no_whatsapp': '081234567890',
+            'email': 'budi@example.test',
+            'alamat_domisili': 'Jl. Andi Pangeran Pettarani No. 12, Makassar',
+            'pekerjaan': 'Karyawan Swasta',
+            'nama_perusahaan': 'PT Sulsel Sejahtera',
+            'lama_bekerja': '4 tahun',
+            'penghasilan_bulanan': '15000000',
+            'opsi_penyerahan': 'showroom',
+        })
+        url_kredit_konfirmasi = reverse('konfirmasi_pengajuan_kredit', args=[self.produk_ready.id])
+        self.assertRedirects(resp_kredit, url_kredit_konfirmasi)
+
+        confirmation = self.client_auth.get(url_kredit_konfirmasi)
+        self.assertEqual(confirmation.status_code, 200)
+        self.assertContains(confirmation, 'Tidak ada pembayaran DP')
+        self.assertContains(confirmation, 'Rp 80.000.000')
+        self.assertContains(confirmation, 'Karyawan Swasta')
+        self.assertNotContains(confirmation, 'Midtrans')
+
+        # Wajib mencentang persetujuan kebenaran data
+        without_consent = self.client_auth.post(url_kredit_konfirmasi, {})
+        self.assertEqual(without_consent.status_code, 200)
+        self.assertEqual(PesananPembelian.objects.count(), 0)
+
+        created = self.client_auth.post(url_kredit_konfirmasi, {'persetujuan_data': 'on'})
         pesanan = PesananPembelian.objects.get(produk=self.produk_ready)
-        self.assertRedirects(created, reverse('pesanan_berhasil', args=[pesanan.nomor_pesanan]))
+        self.assertRedirects(created, reverse('pengajuan_kredit_berhasil', args=[pesanan.nomor_pesanan]))
         self.assertEqual(pesanan.metode_pembayaran, 'kredit')
         self.assertEqual(pesanan.saluran_pembayaran, 'transfer')
         self.assertEqual(pesanan.status, 'menunggu_kredit')
+
         credit_status = self.client_auth.get(
-            reverse('pesanan_berhasil', args=[pesanan.nomor_pesanan])
+            reverse('pengajuan_kredit_berhasil', args=[pesanan.nomor_pesanan])
         )
-        self.assertContains(credit_status, 'Pengajuan Kredit Tercatat')
-        self.assertTrue(credit_status.context['tahap_pembayaran_selesai'])
+        self.assertEqual(credit_status.status_code, 200)
+        self.assertContains(credit_status, 'Menunggu Review Mitra Pembiayaan')
+        self.assertContains(credit_status, pesanan.nomor_pesanan)
+        self.assertNotContains(credit_status, 'Midtrans')
         self.assertFalse(pesanan.pembayaran.exists())
         snap = self.client_auth.post(
             reverse('midtrans_snap_token', args=[pesanan.nomor_pesanan]),
         )
         self.assertEqual(snap.status_code, 400)
         self.assertEqual(snap.json()['status'], 'error')
+
+        # Pengajuan ganda untuk unit yang sama harus dicegah
+        dup_kredit = self.client_auth.get(url_kredit)
+        self.assertRedirects(dup_kredit, reverse('pesanan_detail', args=[pesanan.nomor_pesanan]))
 
         self.produk_ready.refresh_from_db()
         self.assertEqual(self.produk_ready.status_stok, 'ready')

@@ -53,6 +53,7 @@ from .forms import (
     validasi_dokumen_titip_jual,
     KategoriArtikelForm, ArtikelForm, HalamanWebsiteForm, HeroSlideForm, MitraForm, PengaturanWebsiteForm,
     CheckoutPembelianForm, PembayaranManualPesananForm,
+    PengajuanKreditForm, KonfirmasiPengajuanKreditForm,
     KanalPembayaranPembelianForm, KonfirmasiTransferPesananForm,
     PermintaanPembatalanPesananForm, BookingCekUnitForm,
 )
@@ -2877,6 +2878,7 @@ def mitra_pengajuan_kredit_detail(request, pesanan_id):
         'rincian_kredit': rincian_kredit,
         'dapat_ditinjau': dapat_ditinjau,
         'riwayat_keputusan': pesanan.riwayat.all(),
+        'profil_kredit': _ekstrak_profil_kredit(pesanan),
     })
 
 
@@ -3868,21 +3870,48 @@ def _pembayaran_menghalangi_konfirmasi(pesanan, jenis, kunci=False):
     return pembayaran.exists()
 
 
-@login_required(login_url='login')
-def checkout_pembelian(request, id):
-    """
-    Halaman formulir checkout pembelian kendaraan stok MBG (B2C).
-    Hanya untuk pengguna yang sudah login.
-    Menampilkan rincian kendaraan, identitas pembeli, opsi pembayaran & penyerahan,
-    serta perhitungan Booking Fee dari PengaturanPembelian.
-    """
-    produk = get_object_or_404(Produk, pk=id)
-    jenis_pembelian = request.GET.get('jenis_pembelian', 'booking')
-    if jenis_pembelian not in dict(PesananPembelian.JENIS_PEMBELIAN_CHOICES):
-        messages.error(request, 'Jenis pemesanan tidak valid. Silakan pilih kembali dari halaman kendaraan.')
-        return redirect('detail_produk', id=produk.id)
+def _format_catatan_pengajuan_kredit(kredit_data):
+    """Format profil pemohon kredit menjadi catatan terstruktur untuk RiwayatPesanan."""
+    penghasilan = int(kredit_data['penghasilan_bulanan'])
+    baris = [
+        'Pengajuan kredit diajukan melalui portal khusus Kredit.',
+        f"Alamat Domisili: {kredit_data['alamat_domisili']}",
+        f"Pekerjaan: {kredit_data['pekerjaan']}",
+        f"Perusahaan/Usaha: {kredit_data['nama_perusahaan']}",
+        f"Lama Bekerja/Usaha: {kredit_data['lama_bekerja']}",
+        f"Penghasilan Bulanan: Rp {penghasilan:,}".replace(',', '.'),
+    ]
+    catatan_tambahan = (kredit_data.get('catatan_tambahan') or '').strip()
+    if catatan_tambahan:
+        baris.append(f"Catatan Tambahan: {catatan_tambahan}")
+    return '\n'.join(baris)
 
-    # Validasi kelayakan unit untuk dibeli
+
+def _ekstrak_profil_kredit(pesanan):
+    """Ambil ringkasan profil pemohon kredit dari RiwayatPesanan awal jika tersedia."""
+    riwayat_awal = pesanan.riwayat.filter(status_dari='').order_by('created_at', 'pk').first()
+    if not riwayat_awal or not riwayat_awal.catatan:
+        return None
+    mapping = {
+        'Alamat Domisili:': 'alamat_domisili',
+        'Pekerjaan:': 'pekerjaan',
+        'Perusahaan/Usaha:': 'nama_perusahaan',
+        'Lama Bekerja/Usaha:': 'lama_bekerja',
+        'Penghasilan Bulanan:': 'penghasilan_bulanan',
+        'Catatan Tambahan:': 'catatan_tambahan',
+    }
+    hasil = {}
+    for baris in riwayat_awal.catatan.splitlines():
+        baris = baris.strip()
+        for prefix, kunci in mapping.items():
+            if baris.startswith(prefix):
+                hasil[kunci] = baris[len(prefix):].strip()
+                break
+    return hasil or None
+
+
+def _validasi_kelayakan_unit_pembelian(request, produk):
+    """Validasi unit B2C ready dan cegah pemesanan ganda; kembalikan redirect atau None."""
     if produk.tipe_penjual != 'B2C':
         messages.error(request, 'Hanya unit stok MBG (B2C) yang dapat dibeli melalui alur ini.')
         return redirect('detail_produk', id=produk.id)
@@ -3897,10 +3926,34 @@ def checkout_pembelian(request, id):
         messages.error(request, pesan)
         return redirect('detail_produk', id=produk.id)
 
-    # Unit yang sudah dipegang pesanan aktif (milik sendiri atau pelanggan lain) tidak dapat dipesan lagi.
-    alihkan = _alihkan_jika_ada_pesanan_aktif(request, produk)
+    return _alihkan_jika_ada_pesanan_aktif(request, produk)
+
+
+@login_required(login_url='login')
+def checkout_pembelian(request, id):
+    """
+    Halaman formulir checkout pembelian Cash / Booking kendaraan stok MBG (B2C).
+    Jika pengguna memilih Kredit pada pembelian langsung, pengguna langsung diarahkan
+    ke halaman khusus Pengajuan Kredit tanpa melewati checkout Cash.
+    """
+    produk = get_object_or_404(Produk, pk=id)
+    jenis_pembelian = request.GET.get('jenis_pembelian', 'booking')
+    if jenis_pembelian not in dict(PesananPembelian.JENIS_PEMBELIAN_CHOICES):
+        messages.error(request, 'Jenis pemesanan tidak valid. Silakan pilih kembali dari halaman kendaraan.')
+        return redirect('detail_produk', id=produk.id)
+
+    alihkan = _validasi_kelayakan_unit_pembelian(request, produk)
     if alihkan is not None:
         return alihkan
+
+    if (
+        jenis_pembelian == 'beli_langsung'
+        and (
+            request.GET.get('metode_pembayaran') == 'kredit'
+            or (request.method == 'POST' and request.POST.get('metode_pembayaran') == 'kredit')
+        )
+    ):
+        return redirect('pengajuan_kredit', id=produk.id)
 
     pengaturan_pembelian = PengaturanPembelian.ambil()
     nominal_booking_fee = pengaturan_pembelian.hitung_booking_fee(produk.harga)
@@ -3910,12 +3963,24 @@ def checkout_pembelian(request, id):
     if request.method == 'POST':
         form = CheckoutPembelianForm(request.POST, jenis_pembelian=jenis_pembelian)
         if form.is_valid():
+            if (
+                jenis_pembelian == 'beli_langsung'
+                and form.cleaned_data.get('metode_pembayaran') == 'kredit'
+            ):
+                return redirect('pengajuan_kredit', id=produk.id)
             # Simpan data checkout yang tervalidasi ke session untuk konfirmasi
             request.session[session_key] = form.cleaned_data
             return redirect('konfirmasi_pembelian', id=produk.id)
     else:
         # Pre-fill data pemesan dari session sebelumnya atau profil akun pengguna
         stored_data = request.session.get(session_key)
+        if (
+            stored_data
+            and stored_data.get('jenis_pembelian') == 'beli_langsung'
+            and stored_data.get('metode_pembayaran') == 'kredit'
+        ):
+            request.session.pop(session_key, None)
+            stored_data = None
         if stored_data:
             form = CheckoutPembelianForm(
                 initial=stored_data,
@@ -3971,6 +4036,13 @@ def konfirmasi_pembelian(request, id):
     if not checkout_data:
         messages.warning(request, 'Silakan lengkapi formulir pemesanan terlebih dahulu.')
         return redirect('checkout_pembelian', id=produk.id)
+
+    if (
+        checkout_data.get('jenis_pembelian') == 'beli_langsung'
+        and checkout_data.get('metode_pembayaran') == 'kredit'
+    ):
+        request.session.pop(session_key, None)
+        return redirect('pengajuan_kredit', id=produk.id)
 
     # Validasi ketersediaan unit
     if produk.tipe_penjual != 'B2C' or produk.status_stok != 'ready':
@@ -4066,6 +4138,148 @@ def konfirmasi_pembelian(request, id):
         'diskon_subsidi': (produk.harga - produk.harga_promo) if produk.harga_promo else None,
         'rincian_kredit': rincian_kredit,
         'form_kanal': form_kanal,
+    })
+
+
+@login_required(login_url='login')
+def pengajuan_kredit_kendaraan(request, id):
+    """
+    Tahap 1 & 2 Pengajuan Kredit Kendaraan (terpisah dari Checkout Cash).
+    Menampilkan info unit + simulasi DP/angsuran dan formulir pengajuan kredit.
+    """
+    produk = get_object_or_404(Produk, pk=id)
+    alihkan = _validasi_kelayakan_unit_pembelian(request, produk)
+    if alihkan is not None:
+        return alihkan
+
+    session_key = f'kredit_{produk.id}'
+
+    if request.method == 'POST':
+        form = PengajuanKreditForm(request.POST)
+        if form.is_valid():
+            request.session[session_key] = form.cleaned_data
+            return redirect('konfirmasi_pengajuan_kredit', id=produk.id)
+    else:
+        stored_data = request.session.get(session_key)
+        if stored_data:
+            form = PengajuanKreditForm(initial=stored_data)
+        else:
+            form = PengajuanKreditForm(initial={
+                'nama_pelanggan': request.user.get_full_name() or request.user.username,
+                'no_whatsapp': request.user.no_whatsapp or '',
+                'email': request.user.email or '',
+                'alamat_domisili': request.user.alamat or '',
+                'alamat_pengantaran': request.user.alamat or '',
+                'opsi_penyerahan': 'showroom',
+            })
+
+    harga_referensi = produk.harga_promo if produk.harga_promo else produk.harga
+    rincian_kredit = _rincian_simulasi_kredit(harga_referensi, Decimal('0'))
+    return render(request, 'pembelian/kredit_form.html', {
+        'produk': produk,
+        'form': form,
+        'harga_referensi': harga_referensi,
+        'diskon_subsidi': (produk.harga - produk.harga_promo) if produk.harga_promo else None,
+        'rincian_kredit': rincian_kredit,
+    })
+
+
+@login_required(login_url='login')
+def konfirmasi_pengajuan_kredit(request, id):
+    """
+    Tahap 3 Pengajuan Kredit: pemeriksaan seluruh data pemohon, simulasi pembiayaan,
+    checkbox persetujuan kebenaran data, dan pengiriman pengajuan ke Mitra Pembiayaan.
+    """
+    produk = get_object_or_404(Produk, pk=id)
+    session_key = f'kredit_{produk.id}'
+    kredit_data = request.session.get(session_key)
+
+    if not kredit_data:
+        messages.warning(request, 'Silakan lengkapi formulir pengajuan kredit terlebih dahulu.')
+        return redirect('pengajuan_kredit', id=produk.id)
+
+    alihkan = _validasi_kelayakan_unit_pembelian(request, produk)
+    if alihkan is not None:
+        return alihkan
+
+    harga_referensi = produk.harga_promo if produk.harga_promo else produk.harga
+    rincian_kredit = _rincian_simulasi_kredit(harga_referensi, Decimal('0'))
+
+    if request.method == 'POST':
+        form_konfirmasi = KonfirmasiPengajuanKreditForm(request.POST)
+        if form_konfirmasi.is_valid():
+            try:
+                with transaction.atomic():
+                    produk_terkunci = Produk.objects.select_for_update().get(pk=produk.pk)
+                    if produk_terkunci.tipe_penjual != 'B2C' or produk_terkunci.status_stok != 'ready':
+                        messages.error(request, 'Maaf, kendaraan ini sudah tidak tersedia untuk diajukan.')
+                        return redirect('detail_produk', id=produk.id)
+
+                    pesanan = PesananPembelian.buat_dari_produk(
+                        produk=produk_terkunci,
+                        pelanggan=request.user,
+                        nama_pelanggan=kredit_data['nama_pelanggan'],
+                        no_whatsapp=kredit_data['no_whatsapp'],
+                        metode_pembayaran='kredit',
+                        jenis_pembelian='beli_langsung',
+                        saluran_pembayaran='transfer',
+                        opsi_penyerahan=kredit_data['opsi_penyerahan'],
+                        email=kredit_data.get('email', ''),
+                        alamat_pengantaran=kredit_data.get('alamat_pengantaran', ''),
+                        catatan_awal=_format_catatan_pengajuan_kredit(kredit_data),
+                    )
+                request.session.pop(session_key, None)
+                messages.success(
+                    request,
+                    f'Pengajuan kredit {pesanan.nomor_pesanan} berhasil dikirim dan menunggu peninjauan Mitra Pembiayaan.',
+                )
+                return redirect('pengajuan_kredit_berhasil', nomor_pesanan=pesanan.nomor_pesanan)
+            except (ValueError, ValidationError) as e:
+                alihkan = _alihkan_jika_ada_pesanan_aktif(request, produk)
+                if alihkan is not None:
+                    return alihkan
+                messages.error(request, f'Gagal mengirim pengajuan kredit: {e}')
+                return redirect('pengajuan_kredit', id=produk.id)
+    else:
+        form_konfirmasi = KonfirmasiPengajuanKreditForm()
+
+    return render(request, 'pembelian/kredit_konfirmasi.html', {
+        'produk': produk,
+        'kredit_data': kredit_data,
+        'harga_referensi': harga_referensi,
+        'diskon_subsidi': (produk.harga - produk.harga_promo) if produk.harga_promo else None,
+        'rincian_kredit': rincian_kredit,
+        'form_konfirmasi': form_konfirmasi,
+    })
+
+
+@login_required(login_url='login')
+def pengajuan_kredit_berhasil(request, nomor_pesanan):
+    """
+    Tahap 4 Pengajuan Kredit: konfirmasi pengajuan berhasil tanpa meminta DP
+    atau menampilkan kanal pembayaran Cash/Midtrans.
+    """
+    pesanan = get_object_or_404(
+        PesananPembelian.objects.select_related('produk', 'pelanggan').prefetch_related('riwayat'),
+        nomor_pesanan=nomor_pesanan,
+        jenis_pembelian='beli_langsung',
+        metode_pembayaran='kredit',
+    )
+    boleh_akses = (
+        pesanan.pelanggan_id == request.user.id
+        or request.user.is_staff
+        or request.user.is_superuser
+        or request.user.has_perm('toko.view_kredit_pesananpembelian')
+    )
+    if not boleh_akses:
+        raise PermissionDenied("Anda tidak memiliki akses ke pengajuan kredit ini.")
+
+    rincian_kredit = _rincian_simulasi_kredit(pesanan.harga_kendaraan, Decimal('0'))
+    return render(request, 'pembelian/kredit_berhasil.html', {
+        'pesanan': pesanan,
+        'produk': pesanan.produk,
+        'rincian_kredit': rincian_kredit,
+        'profil_kredit': _ekstrak_profil_kredit(pesanan),
     })
 
 
@@ -4191,6 +4405,7 @@ def pesanan_detail(request, nomor_pesanan):
         ),
         'form_pembatalan': form_pembatalan,
         'refund_list': pesanan.refund.all(),
+        'profil_kredit': _ekstrak_profil_kredit(pesanan),
         'dapat_mengajukan_pembatalan': (
             pesanan.status in PesananPembelian.STATUS_DAPAT_DIBATALKAN
             and not pesanan.refund.filter(status__in=RefundPesanan.STATUS_TERBUKA).exists()

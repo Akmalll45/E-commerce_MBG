@@ -1,0 +1,198 @@
+{% extends 'base_publik.html' %}
+{% load humanize %}
+
+{% block title %}Konfirmasi Pengajuan Kredit {{ produk.nama }} | MBG Makassar{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kredit-wizard {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.75rem;
+    }
+    .kredit-step { display: flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; font-weight: 600; color: #94A3B8; }
+    .kredit-step.active { color: var(--mbg-blue); }
+    .kredit-step.done { color: var(--mbg-emerald); }
+    .kredit-step-num { width: 28px; height: 28px; border-radius: 50%; background: #E2E8F0; color: #64748B; display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; }
+    .kredit-step.active .kredit-step-num { background: var(--mbg-blue); color: #fff; box-shadow: 0 0 0 3px var(--mbg-blue-glow); }
+    .kredit-step.done .kredit-step-num { background: var(--mbg-emerald); color: #fff; }
+    .kredit-step-line { width: 32px; height: 2px; background: #CBD5E1; }
+    .kredit-card {
+        background: var(--mbg-card);
+        border: 1px solid var(--mbg-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: 1.35rem;
+        margin-bottom: 1.25rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-3 bg-light border-bottom">
+    <div class="container" style="max-width: 1060px;">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+                <li class="breadcrumb-item"><a href="{% url 'beranda' %}" class="text-decoration-none">Beranda</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'katalog' %}" class="text-decoration-none">Katalog Mobil</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'pengajuan_kredit' produk.id %}" class="text-decoration-none">Pengajuan Kredit</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Konfirmasi Pengajuan</li>
+            </ol>
+        </nav>
+        <h1 class="h4 fw-bold text-dark mb-0 font-heading">Pemeriksaan &amp; Konfirmasi Pengajuan Kredit</h1>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container" style="max-width: 1060px;">
+        <div class="kredit-wizard">
+            <div class="kredit-step done">
+                <div class="kredit-step-num"><i class="fa-solid fa-check"></i></div>
+                <span>1. Info Unit</span>
+            </div>
+            <div class="kredit-step-line"></div>
+            <div class="kredit-step done">
+                <div class="kredit-step-num"><i class="fa-solid fa-check"></i></div>
+                <span>2. Formulir Pengajuan</span>
+            </div>
+            <div class="kredit-step-line"></div>
+            <div class="kredit-step active">
+                <div class="kredit-step-num">3</div>
+                <span>3. Konfirmasi Data</span>
+            </div>
+            <div class="kredit-step-line"></div>
+            <div class="kredit-step">
+                <div class="kredit-step-num">4</div>
+                <span>4. Pengajuan Berhasil</span>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="kredit-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                        <h2 class="h6 fw-bold text-dark mb-0 font-heading"><i class="fa-solid fa-user-check text-primary me-2"></i>Data Pemohon Kredit</h2>
+                        <a href="{% url 'pengajuan_kredit' produk.id %}" class="btn btn-sm btn-outline-secondary" style="border-radius:6px;">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> Perbaiki Data
+                        </a>
+                    </div>
+                    <dl class="row mb-0 small">
+                        <dt class="col-sm-4 text-secondary">Nama Lengkap</dt>
+                        <dd class="col-sm-8 fw-bold text-dark mb-2">{{ kredit_data.nama_pelanggan }}</dd>
+
+                        <dt class="col-sm-4 text-secondary">WhatsApp</dt>
+                        <dd class="col-sm-8 text-dark mb-2 font-monospace">{{ kredit_data.no_whatsapp }}</dd>
+
+                        <dt class="col-sm-4 text-secondary">Email</dt>
+                        <dd class="col-sm-8 text-dark mb-2">{{ kredit_data.email|default:"—" }}</dd>
+
+                        <dt class="col-sm-4 text-secondary">Alamat Domisili</dt>
+                        <dd class="col-sm-8 text-dark mb-2">{{ kredit_data.alamat_domisili }}</dd>
+
+                        <dt class="col-sm-4 text-secondary">Pekerjaan</dt>
+                        <dd class="col-sm-8 text-dark mb-2">{{ kredit_data.pekerjaan }}</dd>
+
+                        <dt class="col-sm-4 text-secondary">Perusahaan / Usaha</dt>
+                        <dd class="col-sm-8 text-dark mb-2">{{ kredit_data.nama_perusahaan }}</dd>
+
+                        <dt class="col-sm-4 text-secondary">Lama Bekerja / Usaha</dt>
+                        <dd class="col-sm-8 text-dark mb-2">{{ kredit_data.lama_bekerja }}</dd>
+
+                        <dt class="col-sm-4 text-secondary">Penghasilan Bulanan</dt>
+                        <dd class="col-sm-8 fw-bold text-dark mb-2">Rp {{ kredit_data.penghasilan_bulanan|intcomma }}</dd>
+
+                        <dt class="col-sm-4 text-secondary">Penyerahan Unit</dt>
+                        <dd class="col-sm-8 text-dark mb-2">
+                            {% if kredit_data.opsi_penyerahan == 'towing' %}
+                                Diantar via Truk Towing ke Rumah ({{ kredit_data.alamat_pengantaran }})
+                            {% else %}
+                                Ambil di Showroom MBG Makassar
+                            {% endif %}
+                        </dd>
+
+                        {% if kredit_data.catatan_tambahan %}
+                        <dt class="col-sm-4 text-secondary">Catatan Tambahan</dt>
+                        <dd class="col-sm-8 text-dark mb-0">{{ kredit_data.catatan_tambahan }}</dd>
+                        {% endif %}
+                    </dl>
+                </div>
+
+                <div class="kredit-card" style="background: rgba(37, 99, 235, 0.03); border-color: #BFDBFE;">
+                    <h3 class="h6 fw-bold text-dark font-heading mb-2"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Ketentuan Pengajuan Kredit (Simulasi)</h3>
+                    <ul class="small text-secondary mb-0 ps-3">
+                        <li class="mb-1">Pengajuan kredit dikirim ke <strong>Mitra Pembiayaan (Simulasi)</strong> untuk ditinjau terlebih dahulu.</li>
+                        <li class="mb-1"><strong>Tidak ada pembayaran DP</strong> pada tahap pengajuan ini dan unit belum dikunci.</li>
+                        <li class="mb-1">Pembayaran DP 20% baru tersedia setelah Mitra Pembiayaan menyetujui pengajuan Anda.</li>
+                        <li>Fitur pembiayaan ini merupakan simulasi untuk keperluan proyek akademik dan tidak terhubung dengan lembaga pembiayaan nyata.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="kredit-card position-sticky" style="top: 84px;">
+                    <h2 class="h6 fw-bold text-dark mb-3 pb-2 border-bottom font-heading">Ringkasan Pembiayaan</h2>
+
+                    <div class="d-flex gap-3 align-items-center mb-3 p-2 bg-light rounded-3 border">
+                        {% if produk.gambar_utama %}
+                            <img src="{{ produk.gambar_utama.url }}" alt="{{ produk.nama }}" style="width: 76px; height: 56px; object-fit: cover; border-radius: 6px;">
+                        {% endif %}
+                        <div class="overflow-hidden">
+                            <h3 class="h6 fw-bold text-dark mb-0 text-truncate font-heading">{{ produk.nama }}</h3>
+                            <small class="text-muted d-block">{{ produk.tahun }} &bull; {{ produk.sku }} &bull; {{ produk.plat_nomor }}</small>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-light border rounded-3 mb-3 small">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary">Harga Kendaraan</span>
+                            <strong class="text-dark">Rp {{ harga_referensi|intcomma }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary">DP ({{ rincian_kredit.persentase_dp }}%)</span>
+                            <strong class="text-primary">Rp {{ rincian_kredit.nominal_dp|intcomma }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary">Nilai Pembiayaan</span>
+                            <strong class="text-dark">Rp {{ rincian_kredit.saldo_setelah_dp|intcomma }}</strong>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-secondary">Tenor Simulasi</span>
+                            <strong class="text-dark">{{ rincian_kredit.tenor_tahun }} tahun</strong>
+                        </div>
+                        <div class="d-flex justify-content-between pt-2 border-top">
+                            <span class="text-secondary">Estimasi Cicilan</span>
+                            <strong class="text-dark">Rp {{ rincian_kredit.nominal_angsuran_tahunan|intcomma }}/tahun</strong>
+                        </div>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="form-check mb-3 small">
+                            {{ form_konfirmasi.persetujuan_data }}
+                            <label class="form-check-label text-secondary" for="{{ form_konfirmasi.persetujuan_data.id_for_label }}">
+                                {{ form_konfirmasi.persetujuan_data.label }}
+                            </label>
+                            {% if form_konfirmasi.persetujuan_data.errors %}
+                                <div class="text-danger mt-1 fw-semibold">{{ form_konfirmasi.persetujuan_data.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2 mb-2" style="height: 42px; border-radius: 8px;">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Kirim Pengajuan Kredit</span>
+                        </button>
+                    </form>
+
+                    <a href="{% url 'pengajuan_kredit' produk.id %}" class="btn btn-outline-secondary w-100 fw-semibold d-flex align-items-center justify-content-center gap-2" style="height: 38px; border-radius: 8px; font-size:0.84rem;">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali Perbaiki Data
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

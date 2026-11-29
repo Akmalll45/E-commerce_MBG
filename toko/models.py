@@ -1946,6 +1946,7 @@ class PesananPembelian(models.Model):
         cls, produk, pelanggan, nama_pelanggan, no_whatsapp, metode_pembayaran,
         opsi_penyerahan='showroom', email='', alamat_pengantaran='',
         jenis_pembelian='booking', saluran_pembayaran='midtrans',
+        catatan_awal='Pesanan dibuat.',
     ):
         """
         Buat pesanan dengan snapshot harga, jenis pembelian, dan Booking Fee yang berlaku.
@@ -2000,7 +2001,7 @@ class PesananPembelian(models.Model):
             pesanan.save()
             RiwayatPesanan.objects.create(
                 pesanan=pesanan, status_dari='', status_ke=pesanan.status,
-                diubah_oleh=pelanggan, catatan='Pesanan dibuat.',
+                diubah_oleh=pelanggan, catatan=catatan_awal or 'Pesanan dibuat.',
             )
         return pesanan
 

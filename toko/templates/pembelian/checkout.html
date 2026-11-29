@@ -591,17 +591,18 @@
                     else card.classList.remove('selected');
                 }
             });
-            if (kreditPlanInfo) kreditPlanInfo.classList.toggle('d-none', !kreditDipilih);
             if (isDirectPurchase) {
-                if (wrapperKanalPembayaran) {
-                    wrapperKanalPembayaran.classList.toggle('d-none', kreditDipilih);
-                }
-                if (directCashSummary) directCashSummary.classList.toggle('d-none', kreditDipilih);
-                if (directCreditSummary) directCreditSummary.classList.toggle('d-none', !kreditDipilih);
                 if (kreditDipilih) {
-                    const transfer = Array.from(radioKanalPembayaran).find(r => r.value === 'transfer');
-                    if (transfer) transfer.checked = true;
+                    window.location.href = "{% url 'pengajuan_kredit' produk.id %}";
+                    return;
                 }
+                if (wrapperKanalPembayaran) {
+                    wrapperKanalPembayaran.classList.remove('d-none');
+                }
+                if (directCashSummary) directCashSummary.classList.remove('d-none');
+                if (directCreditSummary) directCreditSummary.classList.add('d-none');
+            } else {
+                if (kreditPlanInfo) kreditPlanInfo.classList.toggle('d-none', !kreditDipilih);
             }
             radioKanalPembayaran.forEach(item => {
                 const card = item.closest('.option-card');

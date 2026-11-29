@@ -1,0 +1,346 @@
+{% extends 'base_publik.html' %}
+{% load humanize %}
+
+{% block title %}Pengajuan Kredit {{ produk.nama }} | MBG Makassar{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block extra_css %}
+<style>
+    .kredit-wizard {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.75rem;
+    }
+    .kredit-step {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #94A3B8;
+    }
+    .kredit-step.active { color: var(--mbg-blue); }
+    .kredit-step.done { color: var(--mbg-emerald); }
+    .kredit-step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #E2E8F0;
+        color: #64748B;
+        display: grid;
+        place-items: center;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+    .kredit-step.active .kredit-step-num {
+        background: var(--mbg-blue);
+        color: #fff;
+        box-shadow: 0 0 0 3px var(--mbg-blue-glow);
+    }
+    .kredit-step.done .kredit-step-num {
+        background: var(--mbg-emerald);
+        color: #fff;
+    }
+    .kredit-step-line { width: 32px; height: 2px; background: #CBD5E1; }
+    .kredit-card {
+        background: var(--mbg-card);
+        border: 1px solid var(--mbg-border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: 1.35rem;
+        margin-bottom: 1.25rem;
+    }
+    .kredit-unit-img {
+        width: 100%;
+        height: 175px;
+        object-fit: cover;
+        border-radius: var(--radius-md);
+    }
+    .option-card {
+        border: 1.5px solid #E2E8F0;
+        border-radius: var(--radius-md);
+        padding: 0.75rem 0.9rem;
+        cursor: pointer;
+        background: #fff;
+        transition: all 0.18s ease;
+    }
+    .option-card:hover { border-color: var(--mbg-sky); background: #F8FAFC; }
+    .option-card.selected { border-color: var(--mbg-blue); background: rgba(37, 99, 235, 0.04); }
+    .sim-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 0.84rem;
+        padding: 0.35rem 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-3 bg-light border-bottom">
+    <div class="container" style="max-width: 1140px;">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-1 small">
+                <li class="breadcrumb-item"><a href="{% url 'beranda' %}" class="text-decoration-none">Beranda</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'katalog' %}" class="text-decoration-none">Katalog Mobil</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'detail_produk' produk.id %}" class="text-decoration-none">{{ produk.nama|truncatechars:35 }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Pengajuan Kredit</li>
+            </ol>
+        </nav>
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <h1 class="h4 fw-bold text-dark mb-0 font-heading">Pengajuan Kredit Kendaraan</h1>
+            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-2 py-1" style="font-size:0.75rem;">
+                <i class="fa-solid fa-handshake me-1"></i> Simulasi Pembiayaan Mitra MBG
+            </span>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container" style="max-width: 1140px;">
+        <div class="kredit-wizard" aria-label="Tahapan pengajuan kredit">
+            <div class="kredit-step done">
+                <div class="kredit-step-num"><i class="fa-solid fa-check"></i></div>
+                <span>1. Info Unit</span>
+            </div>
+            <div class="kredit-step-line"></div>
+            <div class="kredit-step active">
+                <div class="kredit-step-num">2</div>
+                <span>2. Formulir Pengajuan</span>
+            </div>
+            <div class="kredit-step-line"></div>
+            <div class="kredit-step">
+                <div class="kredit-step-num">3</div>
+                <span>3. Konfirmasi Data</span>
+            </div>
+            <div class="kredit-step-line"></div>
+            <div class="kredit-step">
+                <div class="kredit-step-num">4</div>
+                <span>4. Pengajuan Berhasil</span>
+            </div>
+        </div>
+
+        <form method="post" id="formPengajuanKredit" novalidate>
+            {% csrf_token %}
+            <div class="row g-4">
+                <!-- Kolom Kiri: Tahap 2 Formulir Pengajuan -->
+                <div class="col-lg-7">
+                    <div class="kredit-card">
+                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                            <i class="fa-solid fa-id-card text-primary"></i>
+                            <h2 class="h6 fw-bold text-dark mb-0 font-heading">Data Pemohon Kredit</h2>
+                        </div>
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger small">{{ form.non_field_errors.0 }}</div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.nama_pelanggan.id_for_label }}" class="form-label">
+                                Nama Lengkap Pemohon <span class="text-danger">*</span>
+                            </label>
+                            {{ form.nama_pelanggan }}
+                            {% if form.nama_pelanggan.errors %}<div class="text-danger small mt-1">{{ form.nama_pelanggan.errors.0 }}</div>{% endif %}
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.no_whatsapp.id_for_label }}" class="form-label">
+                                    Nomor WhatsApp Aktif <span class="text-danger">*</span>
+                                </label>
+                                {{ form.no_whatsapp }}
+                                {% if form.no_whatsapp.errors %}<div class="text-danger small mt-1">{{ form.no_whatsapp.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">
+                                    Email (Opsional)
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-0">
+                            <label for="{{ form.alamat_domisili.id_for_label }}" class="form-label">
+                                Alamat Domisili Saat Ini <span class="text-danger">*</span>
+                            </label>
+                            {{ form.alamat_domisili }}
+                            {% if form.alamat_domisili.errors %}<div class="text-danger small mt-1">{{ form.alamat_domisili.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="kredit-card">
+                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                            <i class="fa-solid fa-briefcase text-primary"></i>
+                            <h2 class="h6 fw-bold text-dark mb-0 font-heading">Informasi Pekerjaan &amp; Penghasilan</h2>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.pekerjaan.id_for_label }}" class="form-label">
+                                    Pekerjaan <span class="text-danger">*</span>
+                                </label>
+                                {{ form.pekerjaan }}
+                                {% if form.pekerjaan.errors %}<div class="text-danger small mt-1">{{ form.pekerjaan.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.nama_perusahaan.id_for_label }}" class="form-label">
+                                    Nama Perusahaan / Usaha <span class="text-danger">*</span>
+                                </label>
+                                {{ form.nama_perusahaan }}
+                                {% if form.nama_perusahaan.errors %}<div class="text-danger small mt-1">{{ form.nama_perusahaan.errors.0 }}</div>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.lama_bekerja.id_for_label }}" class="form-label">
+                                    Lama Bekerja / Usaha <span class="text-danger">*</span>
+                                </label>
+                                {{ form.lama_bekerja }}
+                                {% if form.lama_bekerja.errors %}<div class="text-danger small mt-1">{{ form.lama_bekerja.errors.0 }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.penghasilan_bulanan.id_for_label }}" class="form-label">
+                                    Penghasilan Bulanan (Rp) <span class="text-danger">*</span>
+                                </label>
+                                {{ form.penghasilan_bulanan }}
+                                {% if form.penghasilan_bulanan.errors %}<div class="text-danger small mt-1">{{ form.penghasilan_bulanan.errors.0 }}</div>{% endif %}
+                                <small class="text-muted">{{ form.penghasilan_bulanan.help_text }}</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-0">
+                            <label for="{{ form.catatan_tambahan.id_for_label }}" class="form-label">
+                                Catatan Tambahan (Opsional)
+                            </label>
+                            {{ form.catatan_tambahan }}
+                            {% if form.catatan_tambahan.errors %}<div class="text-danger small mt-1">{{ form.catatan_tambahan.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="kredit-card">
+                        <div class="d-flex align-items-center gap-2 mb-3 pb-2 border-bottom">
+                            <i class="fa-solid fa-truck-pickup text-primary"></i>
+                            <h2 class="h6 fw-bold text-dark mb-0 font-heading">Pilihan Penyerahan Unit</h2>
+                        </div>
+                        <div class="row g-2 mb-3">
+                            {% for radio in form.opsi_penyerahan %}
+                            <div class="col-sm-6">
+                                <label class="option-card d-flex align-items-start gap-2 h-100" for="{{ radio.id_for_label }}">
+                                    {{ radio.tag }}
+                                    <div>
+                                        <span class="fw-semibold text-dark d-block small">{{ radio.choice_label }}</span>
+                                    </div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div id="wrapperAlamatTowing" class="{% if form.opsi_penyerahan.value != 'towing' %}d-none{% endif %}">
+                            <label for="{{ form.alamat_pengantaran.id_for_label }}" class="form-label">
+                                Alamat Pengantaran Towing <span class="text-danger">*</span>
+                            </label>
+                            {{ form.alamat_pengantaran }}
+                            {% if form.alamat_pengantaran.errors %}<div class="text-danger small mt-1">{{ form.alamat_pengantaran.errors.0 }}</div>{% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Tahap 1 Ringkasan Kendaraan & Simulasi Kredit -->
+                <div class="col-lg-5">
+                    <div class="kredit-card position-sticky" style="top: 84px;">
+                        <h2 class="h6 fw-bold text-dark mb-3 pb-2 border-bottom font-heading">
+                            Informasi Kendaraan &amp; Simulasi Kredit
+                        </h2>
+
+                        <div class="mb-3">
+                            {% if produk.gambar_utama %}
+                                <img src="{{ produk.gambar_utama.url }}" alt="{{ produk.nama }}" class="kredit-unit-img mb-2">
+                            {% endif %}
+                            <span class="badge bg-light text-primary border mb-1" style="font-size:0.7rem;">{{ produk.merek }} &bull; {{ produk.tahun }}</span>
+                            <h3 class="h6 fw-bold text-dark mb-1 font-heading">{{ produk.nama }}</h3>
+                            <p class="small text-muted mb-0">
+                                SKU: {{ produk.sku }} &bull; Plat: {{ produk.plat_nomor }} &bull; {{ produk.get_transmisi_display }} &bull; {{ produk.jarak_tempuh|intcomma }} km
+                            </p>
+                        </div>
+
+                        <div class="p-3 rounded-3 bg-light border mb-3">
+                            <div class="sim-row">
+                                <span class="text-secondary">Harga OTR Kendaraan</span>
+                                <strong class="text-dark">Rp {{ produk.harga|intcomma }}</strong>
+                            </div>
+                            {% if diskon_subsidi %}
+                            <div class="sim-row text-danger">
+                                <span>Subsidi DP Khusus</span>
+                                <strong>- Rp {{ diskon_subsidi|intcomma }}</strong>
+                            </div>
+                            <div class="sim-row">
+                                <span class="text-secondary">Harga Referensi Kredit</span>
+                                <strong class="text-dark">Rp {{ harga_referensi|intcomma }}</strong>
+                            </div>
+                            {% endif %}
+                            <hr class="my-2">
+                            <div class="sim-row">
+                                <span class="fw-semibold text-primary">DP {{ rincian_kredit.persentase_dp }}% (dibayar setelah disetujui)</span>
+                                <strong class="text-primary">Rp {{ rincian_kredit.nominal_dp|intcomma }}</strong>
+                            </div>
+                            <div class="sim-row">
+                                <span class="text-secondary">Nilai Pembiayaan</span>
+                                <strong class="text-dark">Rp {{ rincian_kredit.saldo_setelah_dp|intcomma }}</strong>
+                            </div>
+                            <div class="sim-row">
+                                <span class="text-secondary">Tenor &amp; Estimasi Cicilan</span>
+                                <strong class="text-dark text-end">{{ rincian_kredit.tenor_tahun }} tahun · Rp {{ rincian_kredit.nominal_angsuran_tahunan|intcomma }}/thn</strong>
+                            </div>
+                            <div class="sim-row pb-0">
+                                <span class="text-secondary">Angsuran Terakhir</span>
+                                <span class="fw-semibold text-dark">Rp {{ rincian_kredit.nominal_angsuran_terakhir|intcomma }}</span>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info small mb-3">
+                            <i class="fa-solid fa-circle-info me-1"></i>
+                            <strong>Tidak ada pembayaran sekarang.</strong> Pengajuan ditinjau terlebih dahulu oleh Mitra Pembiayaan (Simulasi). Pembayaran DP 20% baru dibuka setelah pengajuan disetujui.
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2 mb-2" style="height: 42px; border-radius: 8px;">
+                            <span>Lanjut ke Pemeriksaan Data</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+
+                        <div class="text-center">
+                            <a href="{% url 'detail_produk' produk.id %}" class="text-muted small text-decoration-none">
+                                <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Detail Kendaraan
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const radios = document.querySelectorAll('input[name="opsi_penyerahan"]');
+    const wrapper = document.getElementById('wrapperAlamatTowing');
+    function syncOpsi() {
+        const checked = document.querySelector('input[name="opsi_penyerahan"]:checked');
+        document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+        if (checked) {
+            const card = checked.closest('.option-card');
+            if (card) card.classList.add('selected');
+            if (wrapper) wrapper.classList.toggle('d-none', checked.value !== 'towing');
+        }
+    }
+    radios.forEach(r => r.addEventListener('change', syncOpsi));
+    syncOpsi();
+});
+</script>
+{% endblock %}

@@ -1872,6 +1872,164 @@ class CheckoutPembelianForm(forms.Form):
         return cleaned_data
 
 
+class PengajuanKreditForm(forms.Form):
+    """
+    Formulir khusus pengajuan kredit simulasi MBG (terpisah dari checkout Cash).
+    """
+    nama_pelanggan = forms.CharField(
+        max_length=120,
+        label="Nama Lengkap Pemohon",
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Nama lengkap sesuai KTP',
+            'autocomplete': 'name',
+            'required': True,
+        }),
+    )
+    no_whatsapp = forms.CharField(
+        max_length=20,
+        label="Nomor WhatsApp Aktif",
+        help_text="Format nomor Indonesia, misal: 0812-3456-7890 atau 6281234567890",
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': '0812-3456-7890',
+            'autocomplete': 'tel',
+            'required': True,
+        }),
+    )
+    email = forms.EmailField(
+        required=False,
+        label="Alamat Email (Opsional)",
+        widget=forms.EmailInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'nama@email.com',
+            'autocomplete': 'email',
+        }),
+    )
+    alamat_domisili = forms.CharField(
+        max_length=300,
+        label="Alamat Domisili Saat Ini",
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 2,
+            'placeholder': 'Alamat lengkap tempat tinggal saat ini (jalan, kelurahan, kecamatan, kota)',
+            'required': True,
+        }),
+    )
+    pekerjaan = forms.CharField(
+        max_length=80,
+        label="Pekerjaan",
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Contoh: Karyawan Swasta, Wiraswasta, ASN',
+            'required': True,
+        }),
+    )
+    nama_perusahaan = forms.CharField(
+        max_length=120,
+        label="Nama Perusahaan / Usaha",
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Nama tempat bekerja atau nama usaha',
+            'required': True,
+        }),
+    )
+    lama_bekerja = forms.CharField(
+        max_length=60,
+        label="Lama Bekerja / Usaha",
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Contoh: 3 tahun',
+            'required': True,
+        }),
+    )
+    penghasilan_bulanan = forms.IntegerField(
+        min_value=1,
+        label="Penghasilan Bulanan (Rp)",
+        help_text="Masukkan angka nominal penghasilan per bulan tanpa titik/koma.",
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Contoh: 12000000',
+            'min': '1',
+            'step': '100000',
+            'required': True,
+        }),
+    )
+    opsi_penyerahan = forms.ChoiceField(
+        choices=PesananPembelian.OPSI_PENYERAHAN_CHOICES,
+        label="Pilihan Penyerahan Unit",
+        widget=forms.RadioSelect(attrs={'class': 'form-check-input'}),
+        initial='showroom',
+    )
+    alamat_pengantaran = forms.CharField(
+        required=False,
+        label="Alamat Pengantaran Towing",
+        help_text="Wajib diisi jika memilih pengantaran via truk towing setelah DP diverifikasi.",
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 2,
+            'placeholder': 'Alamat tujuan pengantaran unit (jika memilih towing)',
+        }),
+    )
+    catatan_tambahan = forms.CharField(
+        required=False,
+        max_length=300,
+        label="Catatan Tambahan (Opsional)",
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Informasi tambahan untuk Mitra Pembiayaan (opsional)',
+        }),
+    )
+
+    def clean_nama_pelanggan(self):
+        nama = ' '.join((self.cleaned_data.get('nama_pelanggan') or '').split())
+        if not nama:
+            raise ValidationError("Nama lengkap pemohon wajib diisi.")
+        return nama
+
+    def clean_no_whatsapp(self):
+        nomor_mentah = self.cleaned_data.get('no_whatsapp') or ''
+        nomor = normalisasi_whatsapp(nomor_mentah)
+        validasi_whatsapp(nomor)
+        return nomor
+
+    def _clean_teks_wajib(self, field, label):
+        nilai = ' '.join((self.cleaned_data.get(field) or '').split())
+        if not nilai:
+            raise ValidationError(f"{label} wajib diisi.")
+        return nilai
+
+    def clean_alamat_domisili(self):
+        return self._clean_teks_wajib('alamat_domisili', 'Alamat domisili')
+
+    def clean_pekerjaan(self):
+        return self._clean_teks_wajib('pekerjaan', 'Pekerjaan')
+
+    def clean_nama_perusahaan(self):
+        return self._clean_teks_wajib('nama_perusahaan', 'Nama perusahaan atau usaha')
+
+    def clean_lama_bekerja(self):
+        return self._clean_teks_wajib('lama_bekerja', 'Lama bekerja atau usaha')
+
+    def clean(self):
+        cleaned_data = super().clean()
+        opsi = cleaned_data.get('opsi_penyerahan')
+        alamat = (cleaned_data.get('alamat_pengantaran') or '').strip()
+        if opsi == 'towing' and not alamat:
+            self.add_error('alamat_pengantaran', "Alamat pengantaran wajib diisi jika memilih pengantaran towing.")
+        return cleaned_data
+
+
+class KonfirmasiPengajuanKreditForm(forms.Form):
+    """Persetujuan kebenaran data sebelum mengirim pengajuan kredit."""
+    persetujuan_data = forms.BooleanField(
+        required=True,
+        label="Saya menyatakan seluruh data pengajuan kredit yang dimasukkan adalah benar dan bersedia mengikuti proses review Mitra Pembiayaan (Simulasi).",
+        error_messages={'required': 'Anda wajib menyetujui pernyataan kebenaran data sebelum mengirim pengajuan kredit.'},
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+    )
+
+
 class KanalPembayaranPembelianForm(forms.Form):
     saluran_pembayaran = forms.ChoiceField(
         choices=PesananPembelian.SALURAN_PEMBAYARAN_CHOICES,

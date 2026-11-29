@@ -46,6 +46,17 @@
                     <dt class="col-sm-5 text-secondary">WhatsApp / Email</dt>
                     <dd class="col-sm-7">{{ pesanan.no_whatsapp }}{% if pesanan.email %} · {{ pesanan.email }}{% endif %}</dd>
 
+                    {% if profil_kredit %}
+                    <dt class="col-sm-5 text-secondary">Alamat Domisili</dt>
+                    <dd class="col-sm-7">{{ profil_kredit.alamat_domisili|default:"—" }}</dd>
+
+                    <dt class="col-sm-5 text-secondary">Pekerjaan &amp; Usaha</dt>
+                    <dd class="col-sm-7">{{ profil_kredit.pekerjaan|default:"—" }}{% if profil_kredit.nama_perusahaan %} — {{ profil_kredit.nama_perusahaan }}{% endif %}{% if profil_kredit.lama_bekerja %} ({{ profil_kredit.lama_bekerja }}){% endif %}</dd>
+
+                    <dt class="col-sm-5 text-secondary">Penghasilan Bulanan</dt>
+                    <dd class="col-sm-7 fw-semibold">{{ profil_kredit.penghasilan_bulanan|default:"—" }}</dd>
+                    {% endif %}
+
                     <dt class="col-sm-5 text-secondary">Mobil yang Diajukan</dt>
                     <dd class="col-sm-7 fw-semibold">{{ pesanan.nama_kendaraan }} ({{ pesanan.sku_kendaraan }} · {{ pesanan.plat_nomor }})</dd>
 

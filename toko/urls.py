@@ -193,6 +193,19 @@ urlpatterns = [
     path('pembelian/<int:id>/konfirmasi/', views.konfirmasi_pembelian, name='konfirmasi_pembelian'),
     path('pembelian/pesanan/<str:nomor_pesanan>/berhasil/', views.pesanan_berhasil, name='pesanan_berhasil'),
     path('pembelian/pesanan/<str:nomor_pesanan>/', views.pesanan_detail, name='pesanan_detail'),
+
+    # Alur Pengajuan Kredit Kendaraan (terpisah dari Checkout Cash)
+    path('pembelian/<int:id>/kredit/', views.pengajuan_kredit_kendaraan, name='pengajuan_kredit'),
+    path(
+        'pembelian/<int:id>/kredit/konfirmasi/',
+        views.konfirmasi_pengajuan_kredit,
+        name='konfirmasi_pengajuan_kredit',
+    ),
+    path(
+        'pembelian/kredit/<str:nomor_pesanan>/berhasil/',
+        views.pengajuan_kredit_berhasil,
+        name='pengajuan_kredit_berhasil',
+    ),
     path(
         'pembelian/pesanan/<str:nomor_pesanan>/konfirmasi-transfer/',
         views.konfirmasi_transfer_pesanan,

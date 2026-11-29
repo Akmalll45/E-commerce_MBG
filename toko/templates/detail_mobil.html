@@ -1209,6 +1209,12 @@
                                         </span>
                                     </button>
                                 </form>
+                                {% if unit_dapat_dipesan %}
+                                <a href="{% url 'pengajuan_kredit' produk.id %}" class="btn btn-outline-primary w-100 fw-semibold d-flex align-items-center justify-content-center gap-2" style="height: 40px; border-radius: 8px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-handshake"></i>
+                                    <span>Ajukan Kredit Kendaraan</span>
+                                </a>
+                                {% endif %}
                             {% endif %}
                             {% if not pesanan_aktif_milik_pengguna %}
                                 <form method="get" action="{% url 'checkout_pembelian' produk.id %}"
@@ -1229,6 +1235,12 @@
                                         </span>
                                     </button>
                                 </form>
+                                {% if unit_dapat_dipesan %}
+                                <a href="{% url 'pengajuan_kredit' produk.id %}" class="btn btn-outline-primary w-100 fw-semibold d-flex align-items-center justify-content-center gap-2" style="height: 40px; border-radius: 8px; font-size: 0.85rem;">
+                                    <i class="fa-solid fa-handshake"></i>
+                                    <span>Ajukan Kredit Kendaraan</span>
+                                </a>
+                                {% endif %}
                             {% endif %}
                             <div id="unitAvailabilityMessage" class="small text-warning-emphasis text-center"
                                  role="status" aria-live="polite">
