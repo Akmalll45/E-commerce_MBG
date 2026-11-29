@@ -1958,15 +1958,55 @@
                         <span class="badge bg-primary px-3 py-1.5 rounded-pill mb-3"><i class="fa-solid fa-receipt me-1"></i> Layanan O2O Tracking</span>
                         <h4 class="fw-bold text-white mb-2">Cek Status Booking &amp; Transaksi</h4>
                         <p class="text-white-50 small mb-4">
-                            Sudah melakukan booking cek unit atau transaksi titip-jual di Garasi MBG Makassar? Masukkan kode booking atau nomor handphone Anda:
+                            Masukkan nomor pesanan dan nomor WhatsApp yang digunakan saat pemesanan untuk melihat status terbaru.
                         </p>
-                        <div class="input-group mb-3">
-                            <input type="text" class="form-control" placeholder="Contoh: MBG-2026-XXXX" style="background:#fff;">
-                            <button class="btn btn-primary fw-bold px-3" type="button" onclick="alert('Layanan pengecekan otomatis terhubung dengan sistem WhatsApp CS MBG.');">
-                                <i class="fa-solid fa-search me-1"></i> Cek Status
-                            </button>
-                        </div>
-                        <small class="text-white-50"><i class="fa-solid fa-circle-info text-info me-1"></i> Hubungi CS kami jika lupa nomor resi booking unit.</small>
+                        <form method="post" action="{% url 'beranda' %}#status-transaksi" class="mb-3">
+                            {% csrf_token %}
+                            <input type="hidden" name="cek_status_transaksi" value="1">
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <label for="nomorReferensi" class="form-label text-white small fw-semibold mb-1">Nomor Pesanan / Booking</label>
+                                    <input id="nomorReferensi" name="nomor_referensi" type="text" class="form-control"
+                                           value="{{ request.POST.nomor_referensi|default:'' }}"
+                                           placeholder="Contoh: PB-MBG-20261115-A1B2C3" autocomplete="off" required>
+                                </div>
+                                <div class="col-12 col-sm">
+                                    <label for="nomorWhatsappTracking" class="form-label text-white small fw-semibold mb-1">Nomor WhatsApp</label>
+                                    <input id="nomorWhatsappTracking" name="nomor_whatsapp" type="tel" class="form-control"
+                                           value="{{ request.POST.nomor_whatsapp|default:'' }}"
+                                           placeholder="Contoh: 081234567890" autocomplete="tel" inputmode="tel" required>
+                                </div>
+                                <div class="col-12 col-sm-auto d-flex align-items-end">
+                                    <button class="btn btn-primary fw-bold px-3 w-100" type="submit">
+                                        <i class="fa-solid fa-magnifying-glass me-1"></i> Cek Status
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        {% if hasil_tracking %}
+                            <div class="p-3 rounded-3 mb-3" role="status" style="background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);">
+                                <div class="d-flex justify-content-between align-items-start gap-3 mb-2">
+                                    <div>
+                                        <small class="text-white-50 d-block">Referensi</small>
+                                        <strong>{{ hasil_tracking.referensi }}</strong>
+                                    </div>
+                                    <span class="badge bg-info text-dark text-wrap">{{ hasil_tracking.status }}</span>
+                                </div>
+                                <div class="small text-white-50">
+                                    <div>Kendaraan: <span class="text-white">{{ hasil_tracking.kendaraan }}</span></div>
+                                    <div>Dibuat: <span class="text-white">{{ hasil_tracking.tanggal|date:"d M Y" }}</span></div>
+                                    {% if hasil_tracking.jadwal %}
+                                        <div>Jadwal cek unit: <span class="text-white">{{ hasil_tracking.jadwal|date:"d M Y" }}{% if hasil_tracking.jam %}, {{ hasil_tracking.jam|time:"H:i" }}{% endif %}</span></div>
+                                    {% endif %}
+                                    {% if hasil_tracking.status_pembayaran %}
+                                        <div>Pembayaran: <span class="text-white">{{ hasil_tracking.status_pembayaran }}</span></div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% elif galat_tracking %}
+                            <div class="alert alert-warning py-2 mb-3 small" role="alert">{{ galat_tracking }}</div>
+                        {% endif %}
+                        <small class="text-white-50"><i class="fa-solid fa-circle-info text-info me-1"></i> Booking cek unit dapat dicari menggunakan nomor booking (misalnya #123) dan nomor WhatsApp.</small>
                     </div>
                 </div>
             </div>

@@ -833,6 +833,52 @@ class RefundPesananTests(PembelianTestCase):
 # Kompatibilitas dengan fitur yang sudah berjalan
 # ═══════════════════════════════════════════════════════════════════
 
+class PelacakanPesananTests(PembelianTestCase):
+    def test_pelacakan_pesanan_memerlukan_nomor_whatsapp_yang_cocok(self):
+        pesanan = self.buat_pesanan()
+        response = self.client.post(reverse('beranda'), {
+            'cek_status_transaksi': '1',
+            'nomor_referensi': pesanan.nomor_pesanan[3:],
+            'nomor_whatsapp': '0812-3456-7890',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context['hasil_tracking']['referensi'], pesanan.nomor_pesanan)
+        self.assertEqual(
+            response.context['hasil_tracking']['status'],
+            pesanan.get_status_display(),
+        )
+
+        response = self.client.post(reverse('beranda'), {
+            'cek_status_transaksi': '1',
+            'nomor_referensi': pesanan.nomor_pesanan,
+            'nomor_whatsapp': '0812-0000-0000',
+        })
+        self.assertIsNone(response.context['hasil_tracking'])
+        self.assertContains(response, 'Data tidak ditemukan')
+
+    def test_pelacakan_booking_cek_unit_menggunakan_id_dan_nomor_whatsapp(self):
+        booking = BookingCekUnit.objects.create(
+            produk=self.produk,
+            nama_pemesan='Budi Santoso',
+            no_whatsapp='0812-3456-7890',
+            email='budi@example.test',
+            tanggal_cek_unit=date(2026, 12, 1),
+            jam_cek_unit=time(10, 0),
+        )
+        response = self.client.post(reverse('beranda'), {
+            'cek_status_transaksi': '1',
+            'nomor_referensi': f'#{booking.pk}',
+            'nomor_whatsapp': '6281234567890',
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context['hasil_tracking']['referensi'],
+            f'Booking #{booking.pk}',
+        )
+
+
 class KompatibilitasPembelianTests(PembelianTestCase):
     def test_zona_waktu_proyek_asia_makassar(self):
         self.assertEqual(settings.TIME_ZONE, 'Asia/Makassar')

@@ -172,6 +172,73 @@ def beranda(request):
     Beranda: hanya menampilkan unit yang berstatus Ready Stock dan belum terbooking di carousel.
     Unit dengan pesanan/booking aktif maupun unit terjual/dikembalikan kedua-duanya WAJIB TIDAK TAMPIL.
     """
+    hasil_tracking = None
+    galat_tracking = ''
+    if request.method == 'POST' and request.POST.get('cek_status_transaksi'):
+        nomor_referensi = request.POST.get('nomor_referensi', '').strip()
+        nomor_whatsapp = normalisasi_whatsapp(request.POST.get('nomor_whatsapp', ''))
+        if not nomor_referensi or not nomor_whatsapp:
+            galat_tracking = 'Masukkan nomor pesanan dan nomor WhatsApp yang digunakan saat pemesanan.'
+        else:
+            nomor_alternatif = (
+                f'PB-{nomor_referensi}'
+                if nomor_referensi.upper().startswith('MBG-')
+                else ''
+            )
+            filter_nomor_pesanan = Q(nomor_pesanan__iexact=nomor_referensi)
+            if nomor_alternatif:
+                filter_nomor_pesanan |= Q(nomor_pesanan__iexact=nomor_alternatif)
+            pesanan = PesananPembelian.objects.select_related('produk').filter(
+                filter_nomor_pesanan,
+            ).first()
+            if pesanan and normalisasi_whatsapp(pesanan.no_whatsapp) == nomor_whatsapp:
+                hasil_tracking = {
+                    'referensi': pesanan.nomor_pesanan,
+                    'kendaraan': pesanan.nama_kendaraan,
+                    'status': pesanan.get_status_display(),
+                    'tanggal': pesanan.created_at,
+                }
+            else:
+                transaksi_lama = Transaksi.objects.select_related(
+                    'booking', 'booking__produk',
+                ).filter(no_order__iexact=nomor_referensi).first()
+                booking = transaksi_lama.booking if transaksi_lama else None
+                if (
+                    transaksi_lama
+                    and normalisasi_whatsapp(booking.no_whatsapp) == nomor_whatsapp
+                ):
+                    hasil_tracking = {
+                        'referensi': transaksi_lama.no_order,
+                        'kendaraan': booking.produk.nama,
+                        'status': booking.get_status_display(),
+                        'status_pembayaran': transaksi_lama.get_status_pembayaran_display(),
+                        'tanggal': transaksi_lama.created_at,
+                    }
+                else:
+                    nomor_booking = nomor_referensi.upper()
+                    if nomor_booking.startswith('BOOKING-'):
+                        nomor_booking = nomor_booking[len('BOOKING-'):]
+                    elif nomor_booking.startswith('#'):
+                        nomor_booking = nomor_booking[1:]
+                    booking = (
+                        BookingCekUnit.objects.select_related('produk').filter(pk=nomor_booking).first()
+                        if nomor_booking.isdigit()
+                        else None
+                    )
+                    if booking and normalisasi_whatsapp(booking.no_whatsapp) == nomor_whatsapp:
+                        hasil_tracking = {
+                            'referensi': f'Booking #{booking.pk}',
+                            'kendaraan': booking.produk.nama,
+                            'status': booking.get_status_display(),
+                            'tanggal': booking.created_at,
+                            'jadwal': booking.tanggal_cek_unit,
+                            'jam': booking.jam_cek_unit,
+                        }
+                    else:
+                        galat_tracking = (
+                            'Data tidak ditemukan. Periksa kembali nomor pesanan dan nomor WhatsApp Anda.'
+                        )
+
     pesanan_aktif_unit = PesananPembelian.objects.filter(
         produk_id=OuterRef('pk'),
         status__in=PesananPembelian.STATUS_AKTIF,
@@ -199,6 +266,8 @@ def beranda(request):
         'mitra_list': mitra_tayang(),
         'persentase_dp_kredit': PERSENTASE_DP_KREDIT,
         'persentase_angsuran_kredit_tahunan': PERSENTASE_ANGSURAN_KREDIT_TAHUNAN,
+        'hasil_tracking': hasil_tracking,
+        'galat_tracking': galat_tracking,
     })
 
 
