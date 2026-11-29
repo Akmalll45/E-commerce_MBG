@@ -74,19 +74,60 @@
         padding: 1.25rem;
     }
     .payment-total-row {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: start;
-        gap: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        padding-top: 0.6rem;
+        border-top: 1px solid #E2E8F0;
+        margin-bottom: 0.5rem;
     }
     .payment-total-value {
         white-space: nowrap;
+        flex-shrink: 0;
     }
+    .summary-box { font-size: 0.875rem; }
+    .btn-konfirmasi {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        height: 44px;
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: #fff;
+        background: #059669;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.18s ease;
+        letter-spacing: 0.01em;
+        margin-bottom: 0.5rem;
+        text-decoration: none;
+    }
+    .btn-konfirmasi:hover { background: #047857; color: #fff; }
+    .btn-konfirmasi i { font-size: 0.85rem; flex-shrink: 0; }
+    .btn-kembali {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        width: 100%;
+        height: 38px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #64748B;
+        background: transparent;
+        border: 1px solid #CBD5E1;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        text-decoration: none;
+    }
+    .btn-kembali:hover { border-color: #94A3B8; color: #334155; background: #F8FAFC; }
     @media (max-width: 480px) {
-        .payment-total-row {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 0.2rem;
-        }
+        .payment-total-row { flex-direction: column; align-items: flex-start; gap: 0.15rem; }
     }
 </style>
 {% endblock %}
@@ -304,9 +345,9 @@
 
                         {% if checkout_data.jenis_pembelian == 'beli_langsung' %}
                         {% if checkout_data.metode_pembayaran == 'kredit' %}
-                        <div class="payment-total-row pt-2 border-top mb-2">
-                            <span class="fw-bold text-primary">DP setelah disetujui admin (20%)</span>
-                            <span class="payment-total-value h5 fw-bold text-primary mb-0 font-heading">Rp {{ rincian_kredit.nominal_dp|intcomma }}</span>
+                        <div class="payment-total-row">
+                            <span class="fw-bold text-primary" style="font-size:0.875rem;">DP setelah disetujui admin (20%)</span>
+                            <span class="payment-total-value fw-bold text-primary mb-0 font-heading" style="font-size:1.15rem;">Rp {{ rincian_kredit.nominal_dp|intcomma }}</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-2 small">
                             <span class="text-secondary">Angsuran pokok per tahun (5% OTR)</span>
@@ -317,12 +358,12 @@
                             Simulasi {{ rincian_kredit.tenor_tahun }} tahun tanpa bunga tambahan.
                         </div>
                         {% else %}
-                        <div class="payment-total-row pt-2 border-top mb-2">
+                        <div class="payment-total-row">
                             <div>
-                                <span class="fw-bold text-success d-block">Total pembayaran</span>
-                                <small class="text-muted">{% if produk.harga_promo %}Harga setelah Subsidi DP{% else %}100% harga OTR{% endif %}</small>
+                                <span class="fw-bold text-success d-block" style="font-size:0.875rem;">Total pembayaran</span>
+                                <small class="text-muted" style="font-size:0.75rem;">{% if produk.harga_promo %}Setelah Subsidi DP{% else %}100% harga OTR{% endif %}</small>
                             </div>
-                            <span class="payment-total-value h5 fw-bold text-success mb-0 font-heading">Rp {{ nominal_pembelian_langsung|intcomma }}</span>
+                            <span class="payment-total-value fw-bold text-success mb-0 font-heading" style="font-size:1.15rem;">Rp {{ nominal_pembelian_langsung|intcomma }}</span>
                         </div>
                         <p class="small text-muted mb-0">
                             {% if checkout_data.saluran_pembayaran == 'midtrans' %}
@@ -338,7 +379,7 @@
                                 <span class="fw-bold text-primary small d-block">Booking Fee</span>
                                 <small class="text-muted">{{ persentase_booking_fee }}% dari harga</small>
                             </div>
-                            <span class="h5 fw-bold text-primary mb-0 font-heading">Rp {{ nominal_booking_fee|intcomma }}</span>
+                            <span class="fw-bold text-primary font-heading" style="font-size:1.15rem;">Rp {{ nominal_booking_fee|intcomma }}</span>
                         </div>
 
                         <div class="d-flex justify-content-between align-items-center pt-2 border-top small">
@@ -351,18 +392,18 @@
                     <!-- Form Konfirmasi Final (POST) -->
                     <form method="post">
                         {% csrf_token %}
-                        <button type="submit" class="btn btn-success w-100 py-3 fs-6 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2 mb-2" style="border-radius: 12px; background: linear-gradient(135deg, #10B981, #059669); border: none;">
-                            <i class="fa-solid fa-check-double fs-5"></i>
+                        <button type="submit" class="btn-konfirmasi">
+                            <i class="fa-solid fa-check-double"></i>
                             {% if checkout_data.jenis_pembelian == 'beli_langsung' and checkout_data.metode_pembayaran == 'kredit' %}
                                 <span>Ajukan Kredit &amp; Konfirmasi Pesanan</span>
                             {% else %}
-                                <span>Konfirmasi Pesanan &amp; Lanjutkan Pembayaran</span>
+                                <span>Konfirmasi &amp; Lanjutkan Pembayaran</span>
                             {% endif %}
                         </button>
                     </form>
 
-                    <a href="{% url 'checkout_pembelian' produk.id %}?jenis_pembelian={{ checkout_data.jenis_pembelian }}" class="btn btn-outline-secondary w-100 py-2 small rounded-pill">
-                        <i class="fa-solid fa-arrow-left me-1"></i> Kembali Ubah Data
+                    <a href="{% url 'checkout_pembelian' produk.id %}?jenis_pembelian={{ checkout_data.jenis_pembelian }}" class="btn-kembali">
+                        <i class="fa-solid fa-arrow-left"></i> Kembali Ubah Data
                     </a>
                 </div>
             </div>
