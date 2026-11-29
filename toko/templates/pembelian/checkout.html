@@ -125,18 +125,20 @@
         font-size: 0.8rem;
     }
     .payment-total-row {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: start;
-        gap: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
     }
     .payment-total-value {
         white-space: nowrap;
+        flex-shrink: 0;
     }
     @media (max-width: 480px) {
         .payment-total-row {
-            grid-template-columns: minmax(0, 1fr);
-            gap: 0.2rem;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.15rem;
         }
     }
 </style>
@@ -491,14 +493,14 @@
                         </div>
                         {% else %}
                         <div id="directCashSummary" class="{% if form.metode_pembayaran.value == 'kredit' %}d-none{% endif %}">
-                            <div class="payment-total-row mb-3 pt-2 border-top">
+                            <div class="payment-total-row mb-2 pt-2 border-top">
                                 <div>
-                                    <span class="fw-bold text-success d-block">Total pembayaran</span>
-                                    <small class="text-muted">{% if produk.harga_promo %}Harga setelah Subsidi DP{% else %}100% harga OTR{% endif %}</small>
+                                    <span class="fw-bold text-success d-block" style="font-size:0.875rem;">Total pembayaran</span>
+                                    <small class="text-muted" style="font-size:0.75rem;">{% if produk.harga_promo %}Setelah Subsidi DP{% else %}100% harga OTR{% endif %}</small>
                                 </div>
-                                <span class="payment-total-value h5 fw-bold text-success mb-0 font-heading">Rp {{ nominal_pembelian_langsung|intcomma }}</span>
+                                <span class="payment-total-value fw-bold text-success mb-0 font-heading" style="font-size:1.15rem;">Rp {{ nominal_pembelian_langsung|intcomma }}</span>
                             </div>
-                            <div class="p-3 rounded-3 mb-4 bg-success bg-opacity-10 text-secondary small">
+                            <div class="p-3 rounded-3 mb-3 bg-success bg-opacity-10 text-secondary small">
                                 {% if form.saluran_pembayaran.value == 'transfer' %}
                                     Transfer penuh menunggu pemeriksaan admin sebelum pembayaran disahkan dan unit dikunci.
                                 {% else %}
@@ -508,21 +510,21 @@
                         </div>
                         <div id="directCreditSummary" class="{% if form.metode_pembayaran.value != 'kredit' %}d-none{% endif %}">
                             <div class="payment-total-row mb-2 pt-2 border-top">
-                                <span class="fw-bold text-primary">DP setelah disetujui admin (20%)</span>
-                                <span class="payment-total-value h5 fw-bold text-primary mb-0 font-heading">Rp {{ rincian_kredit.nominal_dp|intcomma }}</span>
+                                <span class="fw-bold text-primary" style="font-size:0.875rem;">DP setelah disetujui admin (20%)</span>
+                                <span class="payment-total-value fw-bold text-primary mb-0 font-heading" style="font-size:1.15rem;">Rp {{ rincian_kredit.nominal_dp|intcomma }}</span>
                             </div>
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <span class="text-secondary small">Angsuran pokok per tahun (5% OTR)</span>
                                 <span class="payment-total-value fw-bold text-dark">Rp {{ rincian_kredit.nominal_angsuran_tahunan|intcomma }}</span>
                             </div>
-                            <div class="p-3 rounded-3 mb-4 bg-primary bg-opacity-10 text-secondary small">
+                            <div class="p-3 rounded-3 mb-3 bg-primary bg-opacity-10 text-secondary small">
                                 Tidak ada pembayaran sekarang. Setelah pengajuan disetujui admin, DP dibayar melalui transfer bank manual. Estimasi {{ rincian_kredit.tenor_tahun }} tahun tanpa bunga tambahan.
                             </div>
                         </div>
                         {% endif %}
 
                         <!-- Tombol Submit -->
-                        <button type="submit" class="btn btn-primary w-100 py-3 fs-6 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2" style="border-radius: 12px; background: linear-gradient(135deg, var(--mbg-blue), #1D4ED8);">
+                        <button type="submit" class="btn btn-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2" style="height: 44px; font-size: 0.875rem; border-radius: 8px; background: var(--mbg-blue); border: none;">
                             <span>Lanjut ke Rincian Pembelian</span>
                             <i class="fa-solid fa-arrow-right"></i>
                         </button>

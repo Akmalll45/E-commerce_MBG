@@ -287,14 +287,14 @@
                             Booking Fee sebesar <strong>Rp {{ pesanan.nominal_booking_fee|intcomma }}</strong> dibayar via Midtrans. Jika terkonfirmasi, pembayaran otomatis disahkan dan unit langsung dikunci.
                         {% endif %}
                     </div>
-                    <button id="btnPaySnapDetail" class="btn btn-primary w-100 py-2.5 rounded-pill fw-bold mb-2 shadow-sm d-flex align-items-center justify-content-center gap-2" style="background: linear-gradient(135deg, #2563EB, #1D4ED8); border: none;">
+                    <button id="btnPaySnapDetail" class="btn btn-primary w-100 fw-bold mb-2 d-flex align-items-center justify-content-center gap-2" style="height: 42px; font-size: 0.875rem; border-radius: 8px; background: var(--mbg-blue); border: none;">
                         <i class="fa-solid fa-credit-card"></i>
                         <span id="btnPaySnapDetailText">{% if pesanan.jenis_pembelian == 'beli_langsung' %}Bayar Penuh (Midtrans){% else %}Bayar Booking Fee (Midtrans){% endif %}</span>
                     </button>
                     <div id="paymentAlertDetail" class="alert alert-danger small d-none mb-2"></div>
                     <a href="https://wa.me/{{ pengaturan.whatsapp }}?text=Halo%20Admin%20MBG,%20konfirmasi%20pembayaran%20Booking%20Fee%20untuk%20pesanan%20nomor%20{{ pesanan.nomor_pesanan }}."
-                       target="_blank" class="btn btn-outline-success w-100 py-2 rounded-pill fw-bold mb-2 d-flex align-items-center justify-content-center gap-2">
-                        <i class="fa-brands fa-whatsapp fs-5"></i>
+                       target="_blank" class="btn btn-outline-success w-100 fw-semibold mb-2 d-flex align-items-center justify-content-center gap-2" style="height: 38px; font-size: 0.85rem; border-radius: 8px;">
+                        <i class="fa-brands fa-whatsapp"></i>
                         <span>Bantuan CS WhatsApp</span>
                     </a>
                     {% endif %}

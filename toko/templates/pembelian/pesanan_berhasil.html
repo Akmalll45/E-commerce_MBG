@@ -257,8 +257,8 @@
                     <div id="midtransStatus" class="alert alert-info small" role="status" aria-live="polite">
                         Menyiapkan informasi pembayaran...
                     </div>
-                    <button id="btnPaySnap" class="btn btn-primary w-100 py-3 fw-bold rounded-3 shadow-sm d-flex align-items-center justify-content-center gap-2 mb-3" style="background: linear-gradient(135deg, #2563EB, #1D4ED8); border: none;">
-                        <i class="fa-solid fa-credit-card fs-5"></i>
+                    <button id="btnPaySnap" class="btn btn-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2 mb-3" style="height: 44px; font-size: 0.875rem; border-radius: 8px; background: var(--mbg-blue); border: none;">
+                        <i class="fa-solid fa-credit-card"></i>
                         <span id="btnPaySnapText">{% if pesanan.jenis_pembelian == 'beli_langsung' %}Bayar Penuh Sekarang (Midtrans){% else %}Bayar Booking Fee Sekarang (Midtrans){% endif %}</span>
                     </button>
                     <div id="paymentAlert" class="alert alert-danger small d-none mb-3"></div>
@@ -300,16 +300,16 @@
             </div>
 
             <!-- Tombol Navigasi / WhatsApp -->
-            <div class="d-flex flex-wrap justify-content-center gap-3">
+            <div class="d-flex flex-wrap justify-content-center gap-2">
                 <a href="https://wa.me/{{ pengaturan.whatsapp }}?text=Halo%20Admin%20MBG,%20saya%20sudah%20membuat%20pesanan%20dengan%20Nomor:%20{{ pesanan.nomor_pesanan }}%20untuk%20mobil%20{{ pesanan.nama_kendaraan|urlencode }}.%20Mohon%20informasi%20lanjutan%20untuk%20pembayaran%20Booking%20Fee."
-                   target="_blank" rel="noopener" class="btn btn-success px-4 py-2.5 rounded-pill fw-bold shadow-sm d-inline-flex align-items-center gap-2">
-                    <i class="fa-brands fa-whatsapp fs-5"></i>
+                   target="_blank" rel="noopener" class="btn btn-success px-3 py-2 fw-semibold d-inline-flex align-items-center gap-2" style="font-size: 0.85rem; border-radius: 8px; height: 40px;">
+                    <i class="fa-brands fa-whatsapp"></i>
                     <span>Hubungi Admin via WhatsApp</span>
                 </a>
-                <a href="{% url 'dashboard_user' %}" class="btn btn-outline-primary px-4 py-2.5 rounded-pill fw-bold">
+                <a href="{% url 'dashboard_user' %}" class="btn btn-outline-primary px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.85rem; border-radius: 8px; height: 40px;">
                     <i class="fa-solid fa-table-columns me-1"></i> Dashboard Akun Saya
                 </a>
-                <a href="{% url 'katalog' %}" class="btn btn-outline-secondary px-4 py-2.5 rounded-pill">
+                <a href="{% url 'katalog' %}" class="btn btn-outline-secondary px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1" style="font-size: 0.85rem; border-radius: 8px; height: 40px;">
                     <i class="fa-solid fa-car me-1"></i> Kembali ke Katalog
                 </a>
             </div>
