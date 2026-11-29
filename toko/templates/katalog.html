@@ -101,8 +101,26 @@
     }
 
     /* ── Toolbar & chip ── */
+    .katalog-toolbar { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; padding:.75rem .9rem; background:#fff; border:1px solid var(--mbg-border); border-radius:var(--radius-lg); box-shadow:0 3px 14px rgba(8,13,26,.04); }
     .result-count { font-size:.86rem; color:#475569; }
     .result-count strong { color:var(--mbg-navy); }
+    .katalog-toolbar-actions { display:flex; align-items:center; gap:.65rem; }
+    .katalog-filter-toggle { min-height:40px; padding:0 .9rem; white-space:nowrap; }
+    .sort-control { display:flex; align-items:center; gap:.55rem; }
+    .sort-control label { color:var(--mbg-text-muted); font-size:.78rem; font-weight:700; white-space:nowrap; }
+    .sort-select-wrap { position:relative; display:flex; align-items:center; min-width:0; }
+    .sort-select-wrap > i { position:absolute; left:.8rem; color:var(--mbg-blue); font-size:.78rem; pointer-events:none; }
+    .sort-select { width:auto; min-width:190px; min-height:40px; padding:.4rem 2rem .4rem 2.15rem; border-radius:var(--radius-md); border-color:var(--mbg-border); color:var(--mbg-navy); font-size:.82rem; font-weight:600; background-color:#F8FAFC; }
+    .sort-select:focus { border-color:var(--mbg-blue); box-shadow:0 0 0 .2rem rgba(37,99,235,.12); }
+    @media (max-width:575.98px) {
+        .katalog-toolbar { align-items:stretch; flex-direction:column; gap:.65rem; padding:.75rem; }
+        .katalog-toolbar-actions { width:100%; gap:.55rem; }
+        .katalog-filter-toggle { flex:0 0 auto; }
+        .sort-control { flex:1 1 auto; min-width:0; }
+        .sort-control label { display:none; }
+        .sort-select-wrap { flex:1 1 auto; }
+        .sort-select { width:100%; min-width:0; }
+    }
     .chip-aktif { display:inline-flex; align-items:center; gap:.35rem; font-size:.74rem; font-weight:600; padding:.26rem .45rem .26rem .7rem; border-radius:999px; background:var(--mbg-blue-soft); color:var(--mbg-blue); border:1px solid rgba(37,99,235,.2); text-decoration:none; transition:all .18s ease; }
     .chip-aktif:hover { background:var(--mbg-blue); color:#fff; border-color:var(--mbg-blue); }
     .chip-aktif .x { width:16px; height:16px; display:grid; place-items:center; border-radius:50%; background:rgba(37,99,235,.14); font-size:.6rem; }
@@ -318,7 +336,7 @@
         <div class="col-lg-9">
 
             {# Toolbar: jumlah hasil + tombol filter (HP) + urutan #}
-            <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-3">
+            <div class="katalog-toolbar">
                 <div class="result-count" aria-live="polite">
                     {% if total_hasil %}
                         Menampilkan <strong>{{ page_obj.start_index }}–{{ page_obj.end_index }}</strong>
@@ -327,18 +345,23 @@
                         <strong>0</strong> unit ditemukan
                     {% endif %}
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-outline-primary rounded-pill fw-bold d-lg-none d-inline-flex align-items-center gap-2"
-                            data-bs-toggle="offcanvas" data-bs-target="#filterPanel" aria-controls="filterPanel" style="height:42px;">
+                <div class="katalog-toolbar-actions">
+                    <button type="button" class="btn btn-outline-primary rounded-pill fw-bold d-lg-none d-inline-flex align-items-center gap-2 katalog-filter-toggle"
+                            data-bs-toggle="offcanvas" data-bs-target="#filterPanel" aria-controls="filterPanel">
                         <i class="fa-solid fa-sliders"></i> Filter
                         {% if jumlah_filter_aktif %}<span class="badge bg-primary rounded-pill">{{ jumlah_filter_aktif }}</span>{% endif %}
                     </button>
-                    <label for="selectUrutan" class="small text-muted fw-semibold text-nowrap mb-0 d-none d-sm-block">Urutkan:</label>
-                    <select id="selectUrutan" name="urutan" form="filterForm" class="form-select form-select-sm" style="width:auto;height:42px;border-radius:var(--radius-md);" aria-label="Urutkan hasil">
-                        {% for kunci, label in pilihan_urutan %}
-                            <option value="{{ kunci }}" {% if urutan_aktif == kunci %}selected{% endif %}>{{ label }}</option>
-                        {% endfor %}
-                    </select>
+                    <div class="sort-control">
+                        <label for="selectUrutan">Urutkan</label>
+                        <div class="sort-select-wrap">
+                            <i class="fa-solid fa-arrow-down-wide-short" aria-hidden="true"></i>
+                            <select id="selectUrutan" name="urutan" form="filterForm" class="form-select sort-select" aria-label="Urutkan hasil">
+                                {% for kunci, label in pilihan_urutan %}
+                                    <option value="{{ kunci }}" {% if urutan_aktif == kunci %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
                 </div>
             </div>
 
