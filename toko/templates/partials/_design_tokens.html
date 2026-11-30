@@ -136,6 +136,32 @@ textarea.form-control { min-height: 88px; }
 }
 .btn:disabled, .btn.disabled { opacity: 0.6; cursor: not-allowed; }
 
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .navbar-mbg.navbar-guest > .container {
+        gap: 0.6rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .navbar-mbg.navbar-guest #desktopNav {
+        gap: 0.6rem;
+    }
+    .navbar-mbg.navbar-guest .navbar-nav {
+        gap: 0.1rem;
+    }
+    .navbar-mbg.navbar-guest .nav-link {
+        padding-left: 0.45rem !important;
+        padding-right: 0.45rem !important;
+    }
+    .navbar-mbg.navbar-guest .nav-actions-wrap {
+        gap: 0.3rem;
+    }
+    .navbar-mbg.navbar-guest .btn-nav-auth-login,
+    .navbar-mbg.navbar-guest .btn-nav-auth-register {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+}
+
 /* Unified Dashboard Cards & Tables */
 .content-card {
     background: var(--mbg-card);

@@ -1316,7 +1316,7 @@
     <!-- ╔══════════════════════════════════════════╗
          ║  2. NAVBAR & HAMBURGER OFFCANVAS         ║
          ╚══════════════════════════════════════════╝ -->
-    <nav class="navbar navbar-expand-xl navbar-mbg sticky-top">
+    <nav class="navbar navbar-expand-xl navbar-mbg{% if not user.is_authenticated %} navbar-guest{% endif %} sticky-top">
         <div class="container">
             <!-- Brand Logo -->
             <a class="brand-lockup" href="{% url 'beranda' %}" aria-label="Beranda MBG Makassar">

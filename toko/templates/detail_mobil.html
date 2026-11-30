@@ -724,7 +724,7 @@
     </div> -->
 
     <!-- 2. NAVBAR (struktur & breakpoint sama dengan beranda: desktop mulai 1200px) -->
-    <nav class="navbar navbar-expand-xl navbar-mbg sticky-top">
+    <nav class="navbar navbar-expand-xl navbar-mbg{% if not user.is_authenticated %} navbar-guest{% endif %} sticky-top">
         <div class="container">
             <a class="brand-lockup" href="{% url 'beranda' %}" aria-label="Beranda MBG Makassar">
                 {% if pengaturan.logo %}<img src="{{ pengaturan.logo.url }}" alt="Logo MBG" class="brand-logo-img" style="height:44px;width:auto;max-width:176px;object-fit:contain;flex-shrink:0;">{% else %}<div class="brand-icon"><i class="fa-solid fa-car-side"></i></div>{% endif %}
