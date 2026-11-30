@@ -14,62 +14,153 @@
     {% include 'partials/_design_tokens.html' %}
     <style>
         body { min-height:100vh; display:flex; flex-direction:column; }
-        .navbar-mbg { background:#fff; border-bottom:1px solid var(--mbg-border); padding:.55rem 0; min-height:60px; }
-        .brand-lockup { display:flex; align-items:center; gap:.55rem; text-decoration:none; }
-        .brand-icon { width:36px; height:36px; background:linear-gradient(135deg,#2563EB,#1D4ED8); border-radius:var(--radius-sm); display:grid; place-items:center; color:#fff; }
-        .brand-icon img { width:100%; height:100%; border-radius:inherit; object-fit:cover; }
-        .sidebar-card { background:#fff; border:1px solid var(--mbg-border); border-radius:var(--radius-lg); box-shadow:var(--shadow-card); padding:1rem; }
-        .side-nav-item { display:flex; align-items:center; gap:.6rem; padding:.52rem .75rem; color:#475569; font-weight:600; font-size:.85rem; border-radius:var(--radius-sm); text-decoration:none; }
-        .side-nav-item:hover,.side-nav-item.active { color:var(--mbg-blue); background:var(--mbg-blue-soft); }
-        .side-nav-item i { width:18px; }
+        .navbar-mbg { background:#fff; border-bottom:1px solid var(--mbg-border); padding:.55rem 0; min-height:60px; box-shadow:0 2px 8px rgba(0,0,0,.03); }
+        .brand-lockup { display:flex; align-items:center; gap:.55rem; text-decoration:none; flex-shrink:0; }
+        .brand-icon { width:36px; height:36px; background:linear-gradient(135deg,var(--mbg-blue),#1D4ED8); border-radius:var(--radius-sm); display:grid; place-items:center; color:#fff; }
+        .brand-text .brand-name { font-family:'Montserrat',sans-serif; font-size:1.08rem; font-weight:800; line-height:1.1; color:var(--mbg-navy); }
+        .brand-text .brand-sub { color:var(--mbg-text-muted); font-size:.64rem; font-weight:600; text-transform:uppercase; }
+        .brand-logo-img { height:44px; width:auto; max-width:176px; object-fit:contain; flex-shrink:0; }
+        .navbar-mbg .nav-link { color:#475569 !important; font-size:.84rem !important; font-weight:600 !important; padding:.45rem .75rem !important; border-radius:8px; white-space:nowrap; }
+        .navbar-mbg .nav-link:hover,.navbar-mbg .nav-link.active { color:var(--mbg-blue) !important; background:var(--mbg-blue-soft); }
+        .nav-avatar { width:28px; height:28px; border-radius:50%; object-fit:cover; }
+        .sidebar-card,.content-card { background:#fff; border:1px solid var(--mbg-border); border-radius:var(--radius-lg); box-shadow:var(--shadow-card); }
+        .sidebar-card { padding:1rem; }
+        .user-avatar-badge { width:64px; height:64px; margin:0 auto 1rem; display:flex; align-items:center; justify-content:center; overflow:hidden; border-radius:50%; background:linear-gradient(135deg,#1E293B,var(--mbg-blue)); box-shadow:0 6px 18px rgba(37,99,235,.25); color:#fff; font:700 1.75rem 'Montserrat',sans-serif; }
+        .user-avatar-badge img { width:100%; height:100%; object-fit:cover; }
+        .side-nav-item { display:flex; align-items:center; gap:.75rem; margin-bottom:.35rem; padding:.75rem 1rem; border-radius:var(--radius-md); color:#475569; font-size:.9rem; font-weight:600; text-decoration:none; transition:all .2s; }
+        .side-nav-item:hover { color:var(--mbg-blue); background:rgba(37,99,235,.06); }
+        .side-nav-item.active { color:#fff; background:var(--mbg-blue); box-shadow:0 4px 12px var(--mbg-blue-glow); }
+        .side-nav-item i { width:20px; font-size:1rem; }
+        .stat-card { height:100%; display:flex; flex-direction:column; justify-content:space-between; gap:.55rem; padding:1.15rem 1.25rem; background:#fff; border:1px solid var(--mbg-border); border-radius:var(--radius-lg); box-shadow:0 1px 3px rgba(8,13,26,.04); transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+        .stat-card:hover { transform:translateY(-2px); border-color:#CBD5E1; box-shadow:var(--shadow-hover); }
+        .stat-icon { width:36px; height:36px; min-width:36px; display:flex; align-items:center; justify-content:center; border-radius:10px; font-size:.95rem; }
+        .stat-value { color:var(--mbg-navy); font-family:'Montserrat',sans-serif; font-size:1.75rem; font-weight:800; line-height:1.1; letter-spacing:-.02em; text-align:center; }
+        .stat-label { color:var(--mbg-text-muted); font-size:.72rem; font-weight:700; line-height:1.2; letter-spacing:.05em; text-transform:uppercase; }
+        .stat-sub { overflow:hidden; color:var(--mbg-text-light); font-size:.74rem; font-weight:500; text-align:center; text-overflow:ellipsis; white-space:nowrap; }
+        .content-card { margin-bottom:1.5rem; padding:1.75rem; }
+        .card-header-clean { display:flex; align-items:center; justify-content:space-between; gap:.75rem; margin-bottom:1.25rem; padding-bottom:1rem; border-bottom:1px solid var(--mbg-border-subtle); }
         .photo-thumb { width:100%; height:160px; object-fit:cover; border-radius:var(--radius-md); background:var(--mbg-surface-alt); }
         .preview-thumb { width:100%; max-height:200px; object-fit:cover; border-radius:var(--radius-md); }
-        footer { margin-top:auto; background:var(--mbg-navy); color:#94A3B8; font-size:.82rem; }
-        .mbg-flash-container { position:fixed; top:74px; right:20px; z-index:1080; width:min(400px,calc(100vw - 32px)); pointer-events:none; }
-        .mbg-flash-container .alert { position:relative; display:flex; align-items:center; gap:.5rem; pointer-events:auto; box-shadow:var(--shadow-dropdown) !important; font-size:.86rem; }
-        .mbg-flash-container .alert .btn-close { position:absolute; top:50%; right:10px; transform:translateY(-50%); margin:0; }
-        .mbg-flash-container .alert span { padding-right:28px; }
+        footer { margin-top:auto; border-top:1px solid rgba(255,255,255,.08); background:var(--mbg-navy); color:#94A3B8; font-size:.85rem; }
+        .mbg-flash-container { position:fixed; top:88px; right:24px; z-index:1080; width:min(420px,calc(100vw - 32px)); pointer-events:none; }
+        .mbg-flash-container .alert { position:relative; display:flex; align-items:center; gap:.55rem; pointer-events:auto; box-shadow:0 12px 32px rgba(8,13,26,.18)!important; }
+        .mbg-flash-container .alert .btn-close { position:absolute; top:50%; right:12px; transform:translateY(-50%); margin:0; }
+        .mbg-flash-container .alert span { padding-right:32px; }
+        @media (max-width:575.98px) {
+            .content-card { padding:1.15rem; }
+            .navbar-mbg .container { padding-right:1rem; padding-left:1rem; }
+        }
     </style>
     {% block extra_css %}{% endblock %}
+    {% if pengaturan.favicon %}<link rel="icon" href="{{ pengaturan.favicon.url }}">{% endif %}
 </head>
 <body>
-    <nav class="navbar navbar-mbg">
-        <div class="container-fluid px-4 d-flex justify-content-between align-items-center">
-            <a class="brand-lockup" href="{% url 'dashboard_user' %}">
-                <span class="brand-icon"><i class="fa-solid fa-car-side"></i></span>
-                <span><strong class="d-block text-dark">MBG MAKASSAR</strong><small class="text-muted">Akun Pelanggan</small></span>
+    <nav class="navbar navbar-expand-lg navbar-mbg sticky-top">
+        <div class="container">
+            <a class="brand-lockup" href="{% url 'beranda' %}">
+                {% if pengaturan.logo %}
+                    <img src="{{ pengaturan.logo.url }}" alt="Logo MBG" class="brand-logo-img">
+                {% else %}
+                    <span class="brand-icon"><i class="fa-solid fa-car-side"></i></span>
+                {% endif %}
+                <span class="brand-text">
+                    <span class="brand-name d-block">MBG</span>
+                    <span class="brand-sub d-block">Mobil Bekas Garasi · Makassar</span>
+                </span>
             </a>
-            <div class="d-flex gap-2 align-items-center">
-                <a class="btn btn-sm btn-outline-primary rounded-pill" href="{% url 'dashboard_user' %}">Dashboard akun</a>
-                <a class="btn btn-sm btn-outline-secondary rounded-pill" href="{% url 'logout' %}">Keluar</a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent" aria-controls="navContent" aria-expanded="false" aria-label="Buka menu navigasi">
+                <i class="fa-solid fa-bars text-dark fs-4"></i>
+            </button>
+            <div class="collapse navbar-collapse" id="navContent">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="{% url 'beranda' %}"><i class="fa-solid fa-house me-1"></i> Beranda</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'katalog' %}"><i class="fa-solid fa-car me-1"></i> Katalog Mobil</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'beranda' %}#titip-jual"><i class="fa-solid fa-hand-holding-dollar me-1"></i> Titip-Jual</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'artikel_publik' %}"><i class="fa-solid fa-newspaper me-1"></i> Artikel</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="{% url 'dashboard_user' %}"><i class="fa-solid fa-gauge me-1"></i> Dashboard Saya</a></li>
+                </ul>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-flex align-items-center gap-2 rounded-pill px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            {% if user.foto_profil %}
+                                <img src="{{ user.foto_profil.url }}" alt="" class="nav-avatar">
+                            {% else %}
+                                <i class="fa-solid fa-circle-user text-primary fs-5"></i>
+                            {% endif %}
+                            <span class="fw-bold small">{{ user.first_name|default:user.username }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                            <li><h6 class="dropdown-header">Masuk sebagai {{ user.username }}</h6></li>
+                            <li><a class="dropdown-item" href="{% url 'profil_user' %}"><i class="fa-solid fa-user-gear me-2 text-muted"></i> Profil Akun</a></li>
+                            <li><a class="dropdown-item" href="{% url 'ubah_password_user' %}"><i class="fa-solid fa-key me-2 text-muted"></i> Ubah Kata Sandi</a></li>
+                            {% if user.is_staff or user.is_superuser %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-primary fw-bold" href="{% url 'dashboard_admin' %}"><i class="fa-solid fa-shield-halved me-2"></i> Panel Admin MBG</a></li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'logout' %}"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Keluar</a></li>
+                        </ul>
+                    </div>
+                </div>
             </div>
         </div>
     </nav>
-    <main class="container-fluid px-3 px-lg-4 py-4 flex-grow-1">
+    <main class="container py-4 flex-grow-1">
         {% if messages %}
             <div class="mbg-flash-container" aria-live="polite" aria-label="Notifikasi">
             {% for message in messages %}
-                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
-                    <span>{{ message }}</span><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show py-2 px-3 mb-4 shadow-sm" role="alert" style="border-radius:12px;font-size:.9rem;">
+                    {% if message.tags == 'success' %}
+                        <i class="fa-solid fa-circle-check text-success me-2"></i>
+                    {% elif message.tags == 'danger' or message.tags == 'error' %}
+                        <i class="fa-solid fa-circle-exclamation text-danger me-2"></i>
+                    {% else %}
+                        <i class="fa-solid fa-circle-info text-info me-2"></i>
+                    {% endif %}
+                    <span>{{ message }}</span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
                 </div>
             {% endfor %}
             </div>
         {% endif %}
         <div class="row g-4">
             <aside class="col-lg-3">
-                <div class="sidebar-card">
-                    <div class="text-center mb-3">
-                        <div class="brand-icon mx-auto mb-2 rounded-circle">{% if user.foto_profil %}<img src="{{ user.foto_profil.url }}" alt="Foto profil {{ user.username }}">{% else %}{{ user.first_name.0|default:user.username.0|upper }}{% endif %}</div>
-                        <strong class="d-block">{{ user.get_full_name|default:user.username }}</strong>
-                        <small class="text-muted">Akun MBG</small>
+                <div class="sidebar-card text-center mb-4">
+                    <div class="user-avatar-badge">
+                        {% if user.foto_profil %}
+                            <img src="{{ user.foto_profil.url }}" alt="Foto profil {{ user.username }}">
+                        {% else %}
+                            {{ user.first_name.0|default:user.username.0|upper }}
+                        {% endif %}
                     </div>
-                    <nav class="d-flex flex-column">
+                    <h5 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h5>
+                    <p class="text-muted small mb-3">@{{ user.username }}</p>
+                    <div class="d-flex align-items-center justify-content-center gap-1 mb-4">
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 rounded-pill small">
+                            <i class="fa-solid fa-circle-check me-1"></i> Pelanggan Terverifikasi
+                        </span>
+                    </div>
+                    <nav class="nav flex-column text-start">
                         <a class="side-nav-item" href="{% url 'dashboard_user' %}"><i class="fa-solid fa-gauge"></i> Ringkasan Akun</a>
-                        <a class="side-nav-item active" href="{% url 'titip_jual_daftar' %}"><i class="fa-solid fa-hand-holding-dollar"></i> Titip-Jual Saya</a>
                         <a class="side-nav-item" href="{% url 'profil_user' %}"><i class="fa-solid fa-id-badge"></i> Edit Profil</a>
-                        <a class="side-nav-item" href="{% url 'ubah_password_user' %}"><i class="fa-solid fa-key"></i> Keamanan Akun</a>
-                        <a class="side-nav-item" href="{% url 'katalog' %}"><i class="fa-solid fa-car"></i> Katalog Mobil</a>
+                        <a class="side-nav-item" href="{% url 'ubah_password_user' %}"><i class="fa-solid fa-key"></i> Ubah Kata Sandi</a>
+                        <a class="side-nav-item active" href="{% url 'titip_jual_daftar' %}"><i class="fa-solid fa-hand-holding-dollar"></i> Titip-Jual Saya</a>
+                        <a class="side-nav-item text-danger mt-2 pt-2 border-top" href="{% url 'logout' %}"><i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar</a>
                     </nav>
+                </div>
+                <div class="content-card p-3 bg-light border-0">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="brand-icon" style="width:38px;height:38px;font-size:1rem;border-radius:10px;flex-shrink:0;">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Butuh Bantuan?</div>
+                            <small class="text-muted">CS MBG Makassar siap melayani</small>
+                        </div>
+                    </div>
+                    <a href="https://wa.me/{{ pengaturan.whatsapp }}?text=Halo%20Admin%20MBG,%20saya%20butuh%20bantuan%20terkait%20akun%20saya" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm w-100 rounded-pill mt-3 fw-bold">
+                        <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp CS MBG
+                    </a>
                 </div>
             </aside>
             <section class="col-lg-9">
@@ -77,10 +168,17 @@
             </section>
         </div>
     </main>
-    <footer class="py-3">
-        <div class="container-fluid px-4 d-flex justify-content-between flex-wrap gap-2 small">
-            <span>&copy; 2026 Mobil Bekas Garasi (MBG) Makassar</span>
-            <a href="{% url 'beranda' %}" class="text-light text-decoration-none">Beranda MBG</a>
+    <footer class="py-4 mt-5">
+        <div class="container text-center text-md-between d-md-flex align-items-center justify-content-between">
+            <div class="mb-2 mb-md-0">
+                &copy; 2026 <strong>Mobil Bekas Garasi (MBG) Makassar</strong>. Seluruh Hak Cipta Dilindungi.
+            </div>
+            <div class="small">
+                <a href="{% url 'beranda' %}" class="text-secondary text-decoration-none me-3">Beranda</a>
+                <a href="{% url 'katalog' %}" class="text-secondary text-decoration-none me-3">Katalog Mobil</a>
+                <a href="{% url 'beranda' %}#titip-jual" class="text-secondary text-decoration-none me-3">Titip-Jual</a>
+                <a href="{% url 'artikel_publik' %}" class="text-secondary text-decoration-none">Artikel</a>
+            </div>
         </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>

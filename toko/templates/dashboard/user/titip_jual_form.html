@@ -1,12 +1,9 @@
-{% extends "base_publik.html" %}
-{% block title %}{% if pengajuan %}Perbaiki{% else %}Ajukan{% endif %} Titip-Jual | MBG Makassar{% endblock %}
-{% block meta_description %}Lengkapi formulir pengajuan Titip Jual Mobil MBG Makassar.{% endblock %}
-{% block nav_titip_jual_aktif %}active{% endblock %}
-{% block offcanvas_titip_jual_aktif %}active{% endblock %}
+{% extends "dashboard/user/titip_jual_base.html" %}
+{% block title %}{% if pengajuan %}Perbaiki{% else %}Ajukan{% endif %} Titip-Jual{% endblock %}
 {% block extra_css %}
 <style>
-    .titip-form-page { padding:2.5rem 0 4rem; }
-    .titip-form-wrap { max-width:980px; margin:0 auto; }
+    .titip-form-page { padding:0; }
+    .titip-form-wrap { max-width:none; margin:0 auto; }
     .titip-form-heading { margin-bottom:1.5rem; }
     .titip-form-card { padding:clamp(1.1rem,3vw,1.5rem); margin-bottom:1.25rem; background:#fff; border:1px solid #E2E8F0; border-radius:16px; box-shadow:0 4px 20px -2px rgba(8,13,26,.06); }
     .titip-form-card h2 { color:#0F172A; }
@@ -14,15 +11,14 @@
     .titip-form-page .form-control,.titip-form-page .form-select { border-radius:12px; border:1.5px solid #E2E8F0; padding:.65rem .85rem; }
     .titip-form-page .form-control:focus,.titip-form-page .form-select:focus { border-color:#2563EB; box-shadow:0 0 0 4px rgba(37,99,235,.12); }
     .preview-thumb { width:100%; max-height:220px; object-fit:cover; border-radius:12px; background:#F1F5F9; }
-    @media (max-width:767.98px) { .titip-form-page { padding:1.25rem 0 3rem; } }
+    @media (max-width:767.98px) { .titip-form-page { padding:0; } }
 </style>
 {% endblock %}
 {% block content %}
-<main class="titip-form-page">
-<div class="container">
+<div class="titip-form-page">
 <div class="titip-form-wrap">
 <div class="titip-form-heading">
-    <a class="text-decoration-none small" href="{% if pengajuan %}{% url 'titip_jual_detail' pengajuan.pk %}{% else %}{% url 'jual_titip' %}{% endif %}"><i class="fa-solid fa-arrow-left me-1"></i> Kembali</a>
+    <a class="text-decoration-none small" href="{% if pengajuan %}{% url 'titip_jual_detail' pengajuan.pk %}{% else %}{% url 'titip_jual_daftar' %}{% endif %}"><i class="fa-solid fa-arrow-left me-1"></i> Kembali</a>
     <h1 class="h3 fw-bold text-dark mt-2">{% if pengajuan %}Perbaiki pengajuan{% else %}Jual Mobil Saya{% endif %}</h1>
     <p class="text-muted mb-0">Isi informasi kendaraan dan unggah lima foto wajib. Dokumen kepemilikan disimpan privat.</p>
 </div>
@@ -76,13 +72,12 @@
         </div>
     </div>
     <div class="d-flex justify-content-end gap-2 mb-4">
-        <a class="btn btn-outline-secondary rounded-pill px-4" href="{% if pengajuan %}{% url 'titip_jual_detail' pengajuan.pk %}{% else %}{% url 'jual_titip' %}{% endif %}">Batal</a>
+        <a class="btn btn-outline-secondary rounded-pill px-4" href="{% if pengajuan %}{% url 'titip_jual_detail' pengajuan.pk %}{% else %}{% url 'titip_jual_daftar' %}{% endif %}">Batal</a>
         <button class="btn btn-primary rounded-pill px-4" type="submit"><i class="fa-solid fa-paper-plane me-1"></i> Kirim pengajuan</button>
     </div>
 </form>
 </div>
 </div>
-</main>
 {% endblock %}
 {% block extra_js %}
 <script>

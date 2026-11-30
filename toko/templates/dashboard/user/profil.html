@@ -103,7 +103,7 @@
             background: #FFFFFF;
             border: 1px solid #E2E8F0;
             border-radius: var(--radius-lg);
-            padding: 1.5rem;
+            padding: 1rem;
             box-shadow: var(--shadow-card);
         }
 
@@ -295,6 +295,12 @@
                     <h5 class="fw-bold mb-1">{{ user.get_full_name|default:user.username }}</h5>
                     <p class="text-muted small mb-3">@{{ user.username }}</p>
 
+                    <div class="d-flex align-items-center justify-content-center gap-1 mb-4">
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 px-2 py-1 rounded-pill small">
+                            <i class="fa-solid fa-circle-check me-1"></i> Pelanggan Terverifikasi
+                        </span>
+                    </div>
+
                     <nav class="nav flex-column text-start">
                         <a class="side-nav-item" href="{% url 'dashboard_user' %}">
                             <i class="fa-solid fa-gauge"></i> Ringkasan Akun
@@ -305,10 +311,27 @@
                         <a class="side-nav-item" href="{% url 'ubah_password_user' %}">
                             <i class="fa-solid fa-key"></i> Ubah Kata Sandi
                         </a>
+                        <a class="side-nav-item" href="{% url 'titip_jual_daftar' %}">
+                            <i class="fa-solid fa-hand-holding-dollar"></i> Titip-Jual Saya
+                        </a>
                         <a class="side-nav-item text-danger mt-2 pt-2 border-top" href="{% url 'logout' %}">
                             <i class="fa-solid fa-arrow-right-from-bracket"></i> Keluar
                         </a>
                     </nav>
+                </div>
+                <div class="content-card p-3 bg-light border-0">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="brand-icon" style="width: 38px; height: 38px; font-size: 1rem; border-radius: 10px; flex-shrink:0;">
+                            <i class="fa-solid fa-headset"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold small">Butuh Bantuan?</div>
+                            <small class="text-muted">CS MBG Makassar siap melayani</small>
+                        </div>
+                    </div>
+                    <a href="https://wa.me/{{ pengaturan.whatsapp }}?text=Halo%20Admin%20MBG,%20saya%20butuh%20bantuan%20terkait%20akun%20saya" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm w-100 rounded-pill mt-3 fw-bold">
+                        <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp CS MBG
+                    </a>
                 </div>
             </div>
 
@@ -432,8 +455,16 @@
 
     <!-- Footer -->
     <footer class="py-4 mt-5">
-        <div class="container text-center">
-            &copy; 2026 <strong>Mobil Bekas Garasi (MBG) Makassar</strong>. Seluruh Hak Cipta Dilindungi.
+        <div class="container text-center text-md-between d-md-flex align-items-center justify-content-between">
+            <div class="mb-2 mb-md-0">
+                &copy; 2026 <strong>Mobil Bekas Garasi (MBG) Makassar</strong>. Seluruh Hak Cipta Dilindungi.
+            </div>
+            <div class="small">
+                <a href="{% url 'beranda' %}" class="text-secondary text-decoration-none me-3">Beranda</a>
+                <a href="{% url 'katalog' %}" class="text-secondary text-decoration-none me-3">Katalog Mobil</a>
+                <a href="{% url 'beranda' %}#titip-jual" class="text-secondary text-decoration-none me-3">Titip-Jual</a>
+                <a href="{% url 'artikel_publik' %}" class="text-secondary text-decoration-none">Artikel</a>
+            </div>
         </div>
     </footer>
 

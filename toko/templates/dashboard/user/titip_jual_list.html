@@ -12,10 +12,34 @@
     </a>
 </div>
 <div class="row g-3 mb-4">
-    <div class="col-6 col-xl-3"><div class="stat-card"><small class="text-muted">Total pengajuan</small><div class="h3 fw-bold mb-0">{{ total_pengajuan }}</div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat-card"><small class="text-muted">Dalam proses</small><div class="h3 fw-bold mb-0 text-warning">{{ dalam_proses }}</div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat-card"><small class="text-muted">Dititipkan / tayang</small><div class="h3 fw-bold mb-0 text-primary">{{ dititipkan }}</div></div></div>
-    <div class="col-6 col-xl-3"><div class="stat-card"><small class="text-muted">Terjual</small><div class="h3 fw-bold mb-0 text-success">{{ terjual }}</div></div></div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between gap-2"><span class="stat-label">Total pengajuan</span><span class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="fa-solid fa-car"></i></span></div>
+            <div class="stat-value">{{ total_pengajuan }}</div>
+            <div class="stat-sub">Semua pengajuan Anda</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between gap-2"><span class="stat-label">Dalam proses</span><span class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="fa-solid fa-hourglass-half"></i></span></div>
+            <div class="stat-value text-warning">{{ dalam_proses }}</div>
+            <div class="stat-sub">Sedang ditinjau MBG</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between gap-2"><span class="stat-label">Dititipkan atau tayang</span><span class="stat-icon bg-info bg-opacity-10 text-info"><i class="fa-solid fa-store"></i></span></div>
+            <div class="stat-value text-primary">{{ dititipkan }}</div>
+            <div class="stat-sub">Aktif di katalog</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center justify-content-between gap-2"><span class="stat-label">Terjual</span><span class="stat-icon bg-success bg-opacity-10 text-success"><i class="fa-solid fa-circle-check"></i></span></div>
+            <div class="stat-value text-success">{{ terjual }}</div>
+            <div class="stat-sub">Transaksi selesai</div>
+        </div>
+    </div>
 </div>
 <div class="content-card">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">

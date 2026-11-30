@@ -1893,7 +1893,7 @@ class LandingTitipJualTests(TestCase):
         self.assertContains(response, f'href="{self.url_form}"', count=2)
         self.assertNotContains(response, f'href="{reverse("login")}?next=')
 
-    def test_form_pengajuan_memakai_layout_publik_tanpa_sidebar_akun(self):
+    def test_form_pengajuan_memakai_layout_dashboard_pelanggan(self):
         user = get_user_model().objects.create_user(
             'pemilik-form-uji', 'pemilik-form@example.test', 'Password123!',
         )
@@ -1905,8 +1905,24 @@ class LandingTitipJualTests(TestCase):
         self.assertContains(response, '<form method="post" enctype="multipart/form-data"')
         self.assertContains(response, 'Lima foto wajib')
         self.assertContains(response, 'Dokumen kepemilikan')
-        self.assertNotContains(response, 'Ringkasan Akun')
+        self.assertContains(response, 'Ringkasan Akun')
+        self.assertContains(response, 'Titip-Jual Saya')
+        self.assertContains(response, 'Pelanggan Terverifikasi')
         self.assertNotContains(response, 'Akun MBG')
+
+    def test_daftar_titip_jual_memakai_layout_dashboard_pelanggan(self):
+        user = get_user_model().objects.create_user(
+            'pemilik-daftar-uji', 'pemilik-daftar@example.test', 'Password123!',
+        )
+        self.client.force_login(user)
+
+        response = self.client.get(reverse('titip_jual_daftar'))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Ringkasan Akun')
+        self.assertContains(response, 'Edit Profil')
+        self.assertContains(response, 'Titip-Jual Saya')
+        self.assertContains(response, 'Pelanggan Terverifikasi')
 
     def test_menu_jual_titip_tersedia_di_halaman_publik(self):
         url_landing = reverse('jual_titip')

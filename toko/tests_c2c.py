@@ -203,6 +203,24 @@ class TitipJualPenggunaTests(TransactionTestCase):
         )
         self.assertTrue(pengajuan.riwayat_status.filter(status_ke='pending').exists())
 
+    def test_detail_pengajuan_memakai_layout_dashboard_pelanggan(self):
+        pengajuan = TitipJual.objects.create(
+            pengguna=self.pemilik,
+            nama_pemilik='Pemilik MBG',
+            no_whatsapp='081234567890',
+            merek='Toyota',
+            model='Avanza',
+            tahun=2021,
+            harga_harapan=200000000,
+        )
+
+        response = self.client.get(reverse('titip_jual_detail', args=[pengajuan.pk]))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Ringkasan Akun')
+        self.assertContains(response, 'Titip-Jual Saya')
+        self.assertContains(response, 'Pelanggan Terverifikasi')
+
     def test_foto_tambahan_dan_dokumen_privasi_akses_pengajuan_sendiri(self):
         post_data = {
             **data_pengajuan(),
