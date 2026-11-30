@@ -45,8 +45,12 @@
     .order-payment-row { gap: .75rem; }
     .order-payment-row > :last-child { text-align: right; overflow-wrap: anywhere; }
     .order-total { align-items: flex-start !important; }
-    .order-total > :first-child { max-width: 62%; }
-    .order-total > :last-child { text-align: right; overflow-wrap: anywhere; }
+    .order-total > :first-child { flex: 1; min-width: 0; }
+    .order-total > :last-child {
+        flex-shrink: 0;
+        text-align: right;
+        white-space: nowrap;
+    }
     .order-history-entry { position: relative; }
     .order-history-entry:last-child { margin-bottom: 0 !important; }
     .order-payment-list .list-group-item { border-color: var(--mbg-border-subtle); }
