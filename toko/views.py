@@ -2251,7 +2251,7 @@ def admin_titip_jual_tindakan(request, pengajuan_id):
                 if hasil == 'lulus' and pengajuan.status == 'inspeksi':
                     pengajuan.lakukan_transisi(
                         'negosiasi', oleh_user=request.user,
-                        catatan='Checklist inspeksi lulus; hasil dan rekomendasi harga dikirim ke pemilik.',
+                        catatan='Checklist inspeksi lulus. Hasil dan rekomendasi harga dikirim kepada pemilik.',
                     )
                 elif hasil == 'gagal' and pengajuan.produk_terkait_id:
                     pengajuan.produk_terkait.status_stok = 'in_review'
@@ -3004,7 +3004,7 @@ def admin_catat_pembayaran_pesanan(request, pesanan_id):
         pesanan.refresh_from_db()
         form = PembayaranManualPesananForm(request.POST, pesanan=pesanan)
         if not form.is_valid():
-            messages.error(request, 'Pembayaran manual tidak dapat dicatat: ' + '; '.join(
+            messages.error(request, 'Pembayaran manual tidak dapat dicatat. ' + ', '.join(
                 f'{field}: {", ".join(errors)}' for field, errors in form.errors.items()
             ))
             return redirect('admin_pesanan_pembelian')
@@ -4239,7 +4239,7 @@ def konfirmasi_pembelian(request, id):
                         else (
                             'Bayar 100% harga OTR melalui Midtrans untuk validasi otomatis dan penguncian unit.'
                             if pesanan.jenis_pembelian == 'beli_langsung'
-                            else 'Silakan bayar Booking Fee; unit dikunci setelah verifikasi admin.'
+                            else 'Silakan bayar Booking Fee. Unit akan dikunci setelah admin memverifikasi pembayaran.'
                         )
                     )
                 )

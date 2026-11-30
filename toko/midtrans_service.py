@@ -404,8 +404,8 @@ def _proses_status_pembayaran(data, server_key=None, sekarang=None, require_sign
                 pembayaran_midtrans.status = 'terverifikasi'
                 pembayaran_midtrans.tanggal_bayar = waktu_bayar
                 pembayaran_midtrans.catatan_verifikasi = (
-                    f'Midtrans {transaction_status} ({payment_type}); '
-                    'nominal penuh tervalidasi otomatis.'
+                    f'Midtrans {transaction_status} ({payment_type}). '
+                    'Nominal penuh tervalidasi secara otomatis.'
                 )
                 pembayaran_midtrans.save(update_fields=[
                     'status', 'tanggal_bayar', 'catatan_verifikasi', 'updated_at',
@@ -414,8 +414,8 @@ def _proses_status_pembayaran(data, server_key=None, sekarang=None, require_sign
                 produk.save(update_fields=['status_stok', 'updated_at'])
                 pesanan._pindah_status(
                     'booking_aktif', None,
-                    'Pembelian langsung lunas dan diverifikasi otomatis oleh Midtrans; '
-                    'unit dikunci menunggu administrasi dan serah terima.',
+                    'Pembelian langsung telah lunas dan diverifikasi otomatis oleh Midtrans. '
+                    'Unit dikunci sambil menunggu proses administrasi dan serah terima.',
                 )
                 pesanan.midtrans_transaction_status = transaction_status
                 pesanan.save(update_fields=['midtrans_transaction_status', 'updated_at'])
@@ -515,7 +515,7 @@ def _proses_status_pembayaran(data, server_key=None, sekarang=None, require_sign
                     pesanan=pesanan,
                     status_dari=pesanan.status,
                     status_ke=pesanan.status,
-                    catatan='Pembayaran Midtrans valid tetapi unit tidak tersedia; perlu penanganan staf MBG.',
+                    catatan='Pembayaran Midtrans valid tetapi unit tidak tersedia. Perlu penanganan staf MBG.',
                 )
                 logger.error(
                     'Validated Booking Fee has unavailable inventory for order %s.',
@@ -533,8 +533,8 @@ def _proses_status_pembayaran(data, server_key=None, sekarang=None, require_sign
             pembayaran_midtrans.tanggal_verifikasi = sekarang
             pembayaran_midtrans.diverifikasi_oleh = None
             pembayaran_midtrans.catatan_verifikasi = (
-                f'Midtrans {transaction_status} ({payment_type}); '
-                'Booking Fee tervalidasi otomatis.'
+                f'Midtrans {transaction_status} ({payment_type}). '
+                'Booking Fee tervalidasi secara otomatis.'
             )
             pembayaran_midtrans.save(update_fields=[
                 'status', 'tanggal_bayar', 'tanggal_verifikasi',
@@ -547,7 +547,7 @@ def _proses_status_pembayaran(data, server_key=None, sekarang=None, require_sign
             pesanan._pindah_status(
                 'booking_aktif',
                 None,
-                'Booking Fee tervalidasi otomatis oleh Midtrans; unit langsung dikunci sampai masa booking berakhir.',
+                'Booking Fee tervalidasi otomatis oleh Midtrans. Unit langsung dikunci hingga masa booking berakhir.',
             )
             return {
                 'success': True,

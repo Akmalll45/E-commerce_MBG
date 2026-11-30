@@ -289,7 +289,7 @@ class TitipJual(models.Model):
     alamat_pemilik = models.TextField(blank=True, verbose_name="Alamat Pemilik")
     no_ktp       = EncryptedCharField(
         max_length=255, max_plaintext_length=20, blank=True, verbose_name="Nomor KTP",
-        help_text="Disimpan terenkripsi; jangan mengubah kunci enkripsi tanpa rencana rotasi."
+        help_text="Data disimpan dalam bentuk terenkripsi. Jangan mengubah kunci enkripsi tanpa rencana rotasi."
     )
 
     # ── Detail kendaraan ───────────────────────────────────────────
@@ -593,7 +593,7 @@ class DokumenTitipJual(models.Model):
     )
     nama_file   = models.CharField(
         max_length=200, verbose_name="Referensi File Acak",
-        help_text="Nama referensi acak; bukan nama asli dari unggahan pengguna"
+        help_text="Nama referensi dibuat secara acak dan bukan nama asli berkas yang diunggah."
     )
     file        = models.FileField(
         upload_to=dokumen_titipjual_path,
@@ -1830,7 +1830,7 @@ class PesananPembelian(models.Model):
     )
     booking_berakhir_pada = models.DateTimeField(
         null=True, blank=True, verbose_name="Masa Booking Berakhir",
-        help_text="Diisi sekali saat Booking Fee disahkan (23.59 WITA); tidak dapat diperpanjang.",
+        help_text="Diisi sekali saat Booking Fee disahkan pukul 23.59 WITA dan tidak dapat diperpanjang.",
     )
 
     # Midtrans Snap Sandbox (Sprint 3)
@@ -2183,7 +2183,7 @@ class PesananPembelian(models.Model):
             if pesanan.sisa_pembayaran() > 0:
                 raise ValueError('Pembayaran kendaraan belum lunas.')
             if produk.status_stok != 'in_review':
-                raise ValueError('Kunci unit tidak lagi aktif; periksa status kendaraan.')
+                raise ValueError('Kunci unit tidak lagi aktif. Periksa status kendaraan.')
             pesanan._pindah_status('selesai', oleh_user, catatan)
             produk.status_stok = 'sold'
             produk.save(update_fields=['status_stok', 'updated_at'])
@@ -2204,8 +2204,8 @@ class PesananPembelian(models.Model):
                 'menunggu_booking_fee', 'menunggu_kredit', 'menunggu_dp_kredit',
             ):
                 raise ValueError(
-                    'Pembatalan langsung hanya untuk pesanan yang belum ada pembayaran terverifikasi; '
-                    'gunakan pengajuan pembatalan dan refund.'
+                    'Pembatalan langsung hanya untuk pesanan yang belum memiliki pembayaran terverifikasi. '
+                    'Ajukan pembatalan dan pengembalian dana (refund).'
                 )
             if pesanan.pembayaran.filter(status='menunggu_verifikasi').exists():
                 raise ValueError('Masih ada pembayaran yang menunggu verifikasi admin.')
@@ -2229,8 +2229,8 @@ class PesananPembelian(models.Model):
             nominal = pesanan.total_terverifikasi()
             if nominal <= 0:
                 raise ValueError(
-                    'Belum ada pembayaran terverifikasi yang dapat di-refund; '
-                    'gunakan pembatalan tanpa pembayaran.'
+                    'Belum ada pembayaran terverifikasi yang dapat dikembalikan. '
+                    'Gunakan pembatalan tanpa pembayaran.'
                 )
             pembayaran = pesanan.pembayaran.filter(
                 status='terverifikasi',
@@ -2253,7 +2253,7 @@ class PesananPembelian(models.Model):
                 raise ValueError('Pengajuan kredit ini sudah ditinjau atau tidak lagi menunggu review.')
             if disetujui:
                 if produk.status_stok != 'ready':
-                    raise ValueError('Kendaraan tidak tersedia; pengajuan kredit tidak dapat disetujui.')
+                    raise ValueError('Kendaraan tidak tersedia. Pengajuan kredit tidak dapat disetujui.')
                 pesanan._pindah_status(
                     'menunggu_dp_kredit', oleh_user,
                     'Pengajuan kredit disetujui oleh Mitra Pembiayaan (Simulasi). Pelanggan dapat membayar DP 20% melalui transfer bank.',
@@ -2463,7 +2463,7 @@ class PembayaranPesanan(models.Model):
                 pesanan.save(update_fields=['booking_berakhir_pada', 'updated_at'])
                 pesanan._pindah_status(
                     'booking_aktif', oleh_user,
-                    'Booking Fee diverifikasi; unit dikunci sampai masa booking berakhir.',
+                    'Booking Fee telah diverifikasi. Unit dikunci hingga masa booking berakhir.',
                 )
             elif pembayaran_beli_langsung_manual:
                 if pesanan.status != 'menunggu_booking_fee':
@@ -2476,7 +2476,7 @@ class PembayaranPesanan(models.Model):
                 produk.save(update_fields=['status_stok', 'updated_at'])
                 pesanan._pindah_status(
                     'booking_aktif', oleh_user,
-                    'Pembayaran Beli Langsung melalui transfer bank diverifikasi; unit dikunci untuk serah terima.',
+                    'Pembayaran penuh melalui transfer bank telah diverifikasi. Unit dikunci untuk proses serah terima.',
                 )
             elif pembayaran_dp_kredit:
                 if pesanan.status != 'menunggu_dp_kredit':
@@ -2491,7 +2491,7 @@ class PembayaranPesanan(models.Model):
                 produk.save(update_fields=['status_stok', 'updated_at'])
                 pesanan._pindah_status(
                     'kredit_aktif', oleh_user,
-                    'DP kredit diverifikasi; unit dikunci. Angsuran tahunan dicatat terpisah.',
+                    'DP kredit telah diverifikasi. Unit dikunci. Angsuran tahunan dicatat secara terpisah.',
                 )
             elif pembayaran_angsuran_kredit:
                 if pesanan.status != 'kredit_aktif':

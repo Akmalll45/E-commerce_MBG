@@ -1063,7 +1063,7 @@ class ProdukForm(forms.ModelForm):
             'deskripsi_detail': 'Deskripsi Detail & Spesifikasi',
         }
         help_texts = {
-            'harga_promo': 'Opsional. Kosongkan jika tidak ada promo; harus lebih rendah dari harga normal.',
+            'harga_promo': 'Opsional. Kosongkan jika tidak ada promo. Harga promo harus lebih rendah dari harga normal.',
             'gambar_utama': 'JPG, PNG, atau WEBP. Maksimal 5 MB. Disarankan rasio 4:3 (landscape).',
             'deskripsi_singkat': '2–3 kalimat yang tampil di kartu katalog.',
         }
